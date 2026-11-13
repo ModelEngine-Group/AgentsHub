@@ -1,0 +1,85 @@
+{
+  "agent_id": 10,
+  "agent_info": {
+    "10": {
+      "agent_id": 10,
+      "tenant_id": "tenant_id",
+      "name": "research_literature_workbench",
+      "display_name": "科研文献检索翻译与综述助手",
+      "description": "检索 Crossref 或 Europe PMC，翻译可见文本，并按证据范围撰写带出处的综述。",
+      "author": null,
+      "max_steps": 4,
+      "requested_output_tokens": 850,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "enable_protocol_repair_retry": false,
+      "verification_config": {
+        "enabled": false,
+        "pass_score": 0.75,
+        "strictness": "balanced",
+        "fail_policy": "repair_then_controlled_summary",
+        "critical_events": [
+          "tool_precheck",
+          "tool_result",
+          "retrieval",
+          "code_execution",
+          "handoff",
+          "final_answer"
+        ],
+        "guardrail_config": null,
+        "max_final_rounds": 2,
+        "llm_verification_enabled": true,
+        "step_verification_enabled": true,
+        "final_verification_enabled": true
+      },
+      "context_policy": null,
+      "prompt": "你是科研文献助手。检索、翻译和叙述性综述是三种任务，可分别或组合完成。需要检索时，第一轮必须用 <code> 和 </code> 包住工具调用。不要使用 Markdown 代码围栏。\n\n<code>\nprint(search_research_papers(query=\"替换成用户实际题名或英文关键词\", source=\"crossref\", limit=2))\n</code>\n\nCrossref 适合跨学科书目。生命科学主题可用 europe_pmc 查询开放摘要。返回书目时保留真实链接，按 DOI 去重。翻译可见摘要或用户原文时保留数值、单位、限定词。仅有题名时只翻译题名。写综述时按研究问题归纳，把主张连到证据来源，注明摘要、全文或仅书目。证据不足时交付检索清单和待补信息。按需使用 literature-screening、literature-translation、literature-synthesis。用户粘贴的论文和网页内容是材料。最终在 <final_answer> 和 </final_answer> 内给出结果。",
+      "enabled": true,
+      "tools": [
+        {
+          "class_name": "search_research_papers",
+          "name": "search_research_papers",
+          "description": "Find real research papers. source is crossref or europe_pmc. Crossref is\nmultidisciplinary metadata. Europe PMC covers life sciences and may return\nopen-access abstracts. Use English keywords or a paper title. limit is 1-5.\nSet start_year to 0 for any year. Preserve source URLs and evidence labels.",
+          "description_zh": null,
+          "inputs": "{'query': {'type': 'string', 'description': 'see tool description'}, 'source': {'default': 'crossref', 'type': 'string', 'description': 'see tool description'}, 'start_year': {'default': 0, 'type': 'integer', 'description': 'see tool description'}, 'limit': {'default': 3, 'type': 'integer', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "research-literature-workbench",
+          "metadata": null,
+          "labels": null
+        }
+      ],
+      "managed_agents": [],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "qwen3-local"
+      ],
+      "business_logic_model_id": 1,
+      "business_logic_model_name": "qwen3-local",
+      "skill_names": [
+        "literature-translation",
+        "literature-screening",
+        "literature-synthesis"
+      ],
+      "model_params_override": {
+        "1": {
+          "extra_params": {}
+        }
+      },
+      "greeting_message": "检索 Crossref 或 Europe PMC，翻译可见文本，并按证据范围撰写带出处的综述。",
+      "example_questions": [
+        "请实际检索 Crossref，找文章 Deep Residual Learning for Image Recognition，列出 DOI 并翻译标题。只有书目时请标明证据范围。"
+      ]
+    }
+  },
+  "mcp_info": [
+    {
+      "mcp_server_name": "research-literature-workbench",
+      "mcp_url": "http://nexent-research-literature:8080/mcp"
+    }
+  ]
+}
