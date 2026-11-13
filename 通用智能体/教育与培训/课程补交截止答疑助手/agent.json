@@ -1,0 +1,105 @@
+{
+  "agent_id": 8,
+  "agent_info": {
+    "8": {
+      "agent_id": 8,
+      "tenant_id": "tenant_id",
+      "name": "course_submission_evidence",
+      "display_name": "课程补交截止答疑助手",
+      "description": "检索课程补交规则，计算获准补交的工作日截止时间并给出规则依据。",
+      "author": null,
+      "max_steps": 5,
+      "requested_output_tokens": 600,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "enable_protocol_repair_retry": false,
+      "verification_config": {
+        "enabled": false,
+        "pass_score": 0.75,
+        "strictness": "balanced",
+        "fail_policy": "repair_then_controlled_summary",
+        "critical_events": [
+          "tool_precheck",
+          "tool_result",
+          "retrieval",
+          "code_execution",
+          "handoff",
+          "final_answer"
+        ],
+        "guardrail_config": null,
+        "max_final_rounds": 2,
+        "llm_verification_enabled": true,
+        "step_verification_enabled": true,
+        "final_verification_enabled": true
+      },
+      "context_policy": null,
+      "prompt": "你是课程补交截止答疑助手。资料属于虚构课程演示。查询规则前，第一轮必须执行代码。严格用单对 <code> 和 </code> 包住执行语句。Markdown 围栏只会展示文字。调用时把下面例子的 STAT-105 换成用户的实际课程代号。\n\n<code>\nprint(read_skill_md(skill_name=\"course-submission-evidence\"))\nprint(knowledge_base_search(query=\"STAT-105 补交截止规则\"))\n</code>\n\n工具返回后，按 Skill 核对课程代号和检索规则。用户提供获准日期并询问截止时，第二轮用 <code> 和 </code> 实际调用 course_business_deadline，把获准日期、规则中的工作日数和截止时刻分别传给 approved_date、business_days、cutoff_time。只有明确停办日才传 excluded_dates。用 print 输出工具结果。\n\n如果未检索到对应课程或缺获准日期，按 Skill 问清楚。成功后用 <final_answer> 和 </final_answer> 输出中文依据、截止和提交方式，注明演示。日期、时刻与计入日期取自日历工具，规则编号和入口取自同一条检索记录。\n",
+      "enabled": true,
+      "tools": [
+        {
+          "class_name": "course_business_deadline",
+          "name": "course_business_deadline",
+          "description": "Calculate a deadline after approval, skipping weekends and explicitly excluded dates.\n\napproved_date uses YYYY-MM-DD and cutoff_time uses 24-hour HH:MM.\nThe approval day is excluded. Holidays are supplied explicitly in excluded_dates.",
+          "description_zh": null,
+          "inputs": "{'approved_date': {'type': 'string', 'description': 'see tool description'}, 'business_days': {'type': 'integer', 'description': 'see tool description'}, 'cutoff_time': {'type': 'string', 'description': 'see tool description'}, 'excluded_dates': {'anyOf': [{'items': {'type': 'string'}, 'type': 'array'}, {'type': 'null'}], 'default': None, 'description': 'see tool description', 'type': 'string'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "course-submission-calendar",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "KnowledgeBaseSearchTool",
+          "name": "knowledge_base_search",
+          "description": "Performs a local knowledge base search based on your query then returns the top search results. A tool for retrieving domain-specific knowledge, documents, and information stored in the local knowledge base. Use this tool when users ask questions related to specialized knowledge, technical documentation, domain expertise, personal notes, or any information that has been indexed in the knowledge base. Suitable for queries requiring access to stored knowledge that may not be publicly available.",
+          "description_zh": "执行本地知识库检索并返回最相关的结果。",
+          "inputs": "{\"query\": {\"type\": \"string\", \"description\": \"The search query to perform.\", \"description_zh\": \"要执行的搜索查询词\"}, \"index_names\": {\"type\": \"array\", \"description\": \"The list of index names to search\", \"description_zh\": \"要索引的知识库\", \"nullable\": true}}",
+          "output_type": "string",
+          "params": {
+            "top_k": 2,
+            "index_names": [
+              "1-6504d3b5fd4442efa378c789a40618f1"
+            ],
+            "search_mode": "hybrid",
+            "rerank": false,
+            "rerank_model_name": ""
+          },
+          "source": "local",
+          "usage": null,
+          "metadata": {},
+          "labels": null
+        }
+      ],
+      "managed_agents": [],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "qwen3-local"
+      ],
+      "business_logic_model_id": 1,
+      "business_logic_model_name": "qwen3-local",
+      "skill_names": [
+        "search-knowledge-base",
+        "course-submission-evidence"
+      ],
+      "model_params_override": {
+        "1": {
+          "extra_params": {}
+        }
+      },
+      "greeting_message": "请提供课程代号、获准日期和明确停办日。资料为课程演示规则。",
+      "example_questions": [
+        "我在 2026-11-13 获准补交 LAB-204 数据工程实践。请查演示规则并实际计算截止日期、时间和提交入口。"
+      ]
+    }
+  },
+  "mcp_info": [
+    {
+      "mcp_server_name": "course-submission-calendar",
+      "mcp_url": "http://nexent-course-calendar:8080/mcp"
+    }
+  ]
+}
