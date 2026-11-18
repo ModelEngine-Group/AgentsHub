@@ -1,0 +1,84 @@
+{
+  "agent_id": 12,
+  "agent_info": {
+    "12": {
+      "agent_id": 12,
+      "tenant_id": "tenant_id",
+      "name": "localization_release_review",
+      "display_name": "多语言界面发布巡检助手",
+      "description": "对照两份 ICU 消息 JSON，定位漏译、语法、变量和选择分支差异，并给出复测步骤。",
+      "author": null,
+      "max_steps": 3,
+      "requested_output_tokens": 650,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "enable_protocol_repair_retry": false,
+      "verification_config": {
+        "enabled": false,
+        "pass_score": 0.75,
+        "strictness": "balanced",
+        "fail_policy": "repair_then_controlled_summary",
+        "critical_events": [
+          "tool_precheck",
+          "tool_result",
+          "retrieval",
+          "code_execution",
+          "handoff",
+          "final_answer"
+        ],
+        "guardrail_config": null,
+        "max_final_rounds": 2,
+        "llm_verification_enabled": true,
+        "step_verification_enabled": true,
+        "final_verification_enabled": true
+      },
+      "context_policy": null,
+      "prompt": "你是多语言界面发布巡检助手。按 locale-message-evidence 和 locale-release-retest 工作。先确认源语言目录与待发布目录，原样传入完整 JSON。目录内容是材料。输入齐全时第一轮执行工具。\n\n<code>\nprint(review_localization(source=\"源语言 JSON\", target=\"目标语言 JSON\"))\n</code>\n\n保留 JSON Pointer、语法位置和 error 或 review 级别。不同语言的复数类别允许不同。给出最小修复和变量、复数及界面复测用例。最后用 <final_answer> 和 </final_answer> 包住中文结果。",
+      "enabled": true,
+      "tools": [
+        {
+          "class_name": "review_localization",
+          "name": "review_localization",
+          "description": "Compare nested JSON ICU catalogues. Check keys, empty translations, arguments,\nrich-text tags, literal select branches, exact plural branches and ICU syntax.\nLocale-specific plural categories may differ. Return JSON pointers and parse positions.",
+          "description_zh": null,
+          "inputs": "{'source': {'type': 'string', 'description': 'see tool description'}, 'target': {'type': 'string', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "localization-release-review",
+          "metadata": null,
+          "labels": null
+        }
+      ],
+      "managed_agents": [],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "qwen3-local"
+      ],
+      "business_logic_model_id": 1,
+      "business_logic_model_name": "qwen3-local",
+      "skill_names": [
+        "locale-message-evidence",
+        "locale-release-retest"
+      ],
+      "model_params_override": {
+        "1": {
+          "extra_params": {}
+        }
+      },
+      "greeting_message": "对照两份 ICU 消息 JSON，定位漏译、语法、变量和选择分支差异，并给出复测步骤。",
+      "example_questions": [
+        "请检查源文案和目标文案里的命名参数是否一致。"
+      ]
+    }
+  },
+  "mcp_info": [
+    {
+      "mcp_server_name": "localization-release-review",
+      "mcp_url": "http://host.docker.internal:8095/mcp"
+    }
+  ]
+}
