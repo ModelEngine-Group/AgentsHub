@@ -1,0 +1,12 @@
+{
+  "name": "nexent-localization-release-review",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.23"
+  }
+}
