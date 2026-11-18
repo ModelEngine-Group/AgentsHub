@@ -1,0 +1,32 @@
+{
+  "servings": 2,
+  "budget_cents": 2000,
+  "exclude_allergens": [],
+  "targets_per_serving": {
+    "protein_g": {
+      "min": 20,
+      "max": 40
+    },
+    "energy_kcal": {
+      "min": 200,
+      "max": 500
+    }
+  },
+  "foods": [
+    {
+      "id": "tofu",
+      "portion_g": 100,
+      "package_g": 300,
+      "package_price_cents": 600,
+      "inventory_g": 0,
+      "max_portions_per_serving": 3,
+      "allergens": [
+        "soy"
+      ],
+      "per_100g": {
+        "protein_g": 10,
+        "energy_kcal": 100
+      }
+    }
+  ]
+}
