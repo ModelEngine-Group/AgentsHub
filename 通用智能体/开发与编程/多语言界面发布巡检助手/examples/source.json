@@ -1,0 +1,13 @@
+{
+  "account": {
+    "welcome": "Welcome, {name}",
+    "cart": "{count, plural, one {# item} other {# items}}",
+    "help": "Read <link>the guide</link>."
+  },
+  "button": {
+    "save": "Save"
+  },
+  "order": {
+    "kind": "{mode, select, pickup {Collect} delivery {Deliver} other {Choose}}"
+  }
+}
