@@ -1,0 +1,87 @@
+{
+  "as_of": "2026-11-18",
+  "population": "DEMO-ADULT",
+  "rubric": {
+    "population": "DEMO-ADULT",
+    "source": {
+      "title": "合成评分规则，仅供软件演示",
+      "version": "demo-1",
+      "url": "urn:fitness:synthetic-rubric",
+      "status": "demo"
+    },
+    "events": [
+      {
+        "id": "run",
+        "unit": "s",
+        "weight": 60,
+        "bands": [
+          {
+            "min": 0,
+            "max": 8,
+            "score": 100
+          },
+          {
+            "min": 8,
+            "max": 10,
+            "score": 80
+          },
+          {
+            "min": 10,
+            "score": 60
+          }
+        ],
+        "rule_ref": "DEMO-RUN"
+      },
+      {
+        "id": "jump",
+        "unit": "cm",
+        "weight": 40,
+        "bands": [
+          {
+            "min": 0,
+            "max": 180,
+            "score": 60
+          },
+          {
+            "min": 180,
+            "max": 220,
+            "score": 80
+          },
+          {
+            "min": 220,
+            "score": 100
+          }
+        ],
+        "rule_ref": "DEMO-JUMP"
+      }
+    ],
+    "levels": [
+      {
+        "minimum": 90,
+        "label": "优秀"
+      },
+      {
+        "minimum": 80,
+        "label": "良好"
+      },
+      {
+        "minimum": 60,
+        "label": "及格"
+      },
+      {
+        "minimum": 0,
+        "label": "待提高"
+      }
+    ]
+  },
+  "measurements": {
+    "run": {
+      "value": 9,
+      "unit": "s"
+    },
+    "jump": {
+      "value": 230,
+      "unit": "cm"
+    }
+  }
+}
