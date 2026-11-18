@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "id": "a",
+      "date": "2026-11-10",
+      "exercise": "goblet squat",
+      "equipment": "dumbbell",
+      "conditions": "same range self-reported",
+      "reps": 10,
+      "weight": 20,
+      "unit": "kg"
+    },
+    {
+      "id": "b",
+      "date": "2026-11-18",
+      "exercise": "goblet squat",
+      "equipment": "dumbbell",
+      "conditions": "same range self-reported",
+      "reps": 10,
+      "weight": 22,
+      "unit": "kg"
+    }
+  ]
+}
