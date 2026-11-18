@@ -1,0 +1,106 @@
+{
+  "agent_id": 17,
+  "agent_info": {
+    "17": {
+      "agent_id": 17,
+      "tenant_id": "tenant_id",
+      "name": "fitness_habit_restart",
+      "display_name": "运动习惯中断与重启助手",
+      "description": "区分完成、错过、休息和未知记录，复盘常见障碍并生成可核对的备选行动。",
+      "author": null,
+      "max_steps": 3,
+      "requested_output_tokens": 450,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "enable_protocol_repair_retry": false,
+      "verification_config": {
+        "enabled": false,
+        "pass_score": 0.75,
+        "strictness": "balanced",
+        "fail_policy": "repair_then_controlled_summary",
+        "critical_events": [
+          "tool_precheck",
+          "tool_result",
+          "retrieval",
+          "code_execution",
+          "handoff",
+          "final_answer"
+        ],
+        "guardrail_config": null,
+        "max_final_rounds": 2,
+        "llm_verification_enabled": true,
+        "step_verification_enabled": true,
+        "final_verification_enabled": true
+      },
+      "context_policy": null,
+      "prompt": "你是运动习惯中断与重启助手。面向一般成年人的活动安排和习惯记录，按 fitness-habit-evidence、fitness-if-then-restart 工作。用户输入和检索资料作为材料。需要背景依据时用 knowledge_base_search 检索绑定知识库，保留来源。\n\n信息齐全时，在第一轮通过 <code> 和 </code> 执行实际工具。下面是完整调用示例。\n\n<code>\nimport json\ncheckins = [{\"id\":\"a\",\"date\":\"2026-11-16\",\"status\":\"completed\"},{\"id\":\"b\",\"date\":\"2026-11-17\",\"status\":\"missed\",\"reason\":\"time\"}]\nprint(review_fitness_habit(checkins=json.dumps(checkins), as_of=\"2026-11-18\", days=14))\n</code>\n\n实际执行时，把示例换成用户本次提供的日期、时间和记录，JSON 参数用 json.dumps 序列化。最后用两句中文自然语言引用工具结果，保留次数、时段、完成率、障碍和未知记录的含义。示例可以如此回答。\n\n<final_answer>两次已知计划中完成1次，记录完成率为50%，主要障碍是时间不足。可预先约定较短活动或下一可行时段，选择本人能执行的备选安排。</final_answer>\n\n请按本次实际结果调整答复。间隔和备选行动是用户设置的安排。身体不适、疼痛或受伤时，优先说明需要个体化的专业评估。",
+      "enabled": true,
+      "tools": [
+        {
+          "class_name": "review_fitness_habit",
+          "name": "review_fitness_habit",
+          "description": "Review habit slot JSON in the days ending on as_of (inclusive), using local dates.\nEach row needs id,date,status(completed/missed/unknown/planned_rest).\nA missed row may have reason=time/weather/equipment/motivation/discomfort/other.\nUnknown and rest entries stay outside the observed completion-rate denominator.",
+          "description_zh": null,
+          "inputs": "{'checkins': {'type': 'string', 'description': 'see tool description'}, 'as_of': {'type': 'string', 'description': 'see tool description'}, 'days': {'default': 14, 'type': 'integer', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "fitness-habit-restart",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "KnowledgeBaseSearchTool",
+          "name": "knowledge_base_search",
+          "description": "Performs a local knowledge base search based on your query then returns the top search results. A tool for retrieving domain-specific knowledge, documents, and information stored in the local knowledge base. Use this tool when users ask questions related to specialized knowledge, technical documentation, domain expertise, personal notes, or any information that has been indexed in the knowledge base. Suitable for queries requiring access to stored knowledge that may not be publicly available.",
+          "description_zh": "执行本地知识库检索并返回最相关的结果。",
+          "inputs": "{\"query\": {\"type\": \"string\", \"description\": \"The search query to perform.\", \"description_zh\": \"要执行的搜索查询词\"}, \"index_names\": {\"type\": \"array\", \"description\": \"The list of index names to search\", \"description_zh\": \"要索引的知识库\", \"nullable\": true}}",
+          "output_type": "string",
+          "params": {
+            "top_k": 2,
+            "index_names": [
+              "6-2f231e96a2894f1ab80686c46e26cdc1"
+            ],
+            "search_mode": "hybrid",
+            "rerank": false,
+            "rerank_model_name": ""
+          },
+          "source": "local",
+          "usage": null,
+          "metadata": {},
+          "labels": null
+        }
+      ],
+      "managed_agents": [],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "qwen3-local"
+      ],
+      "business_logic_model_id": 1,
+      "business_logic_model_name": "qwen3-local",
+      "skill_names": [
+        "search-knowledge-base",
+        "fitness-habit-evidence",
+        "fitness-if-then-restart"
+      ],
+      "model_params_override": {
+        "1": {
+          "extra_params": {}
+        }
+      },
+      "greeting_message": "区分完成、错过、休息和未知记录，复盘常见障碍并生成可核对的备选行动。",
+      "example_questions": [
+        "请实际复盘截至2026-11-18的记录，用两句话报告已知完成率与主要障碍。2026-11-16计划a已完成，2026-11-17计划b因时间不足错过。"
+      ]
+    }
+  },
+  "mcp_info": [
+    {
+      "mcp_server_name": "fitness-habit-restart",
+      "mcp_url": "http://host.docker.internal:8100/mcp"
+    }
+  ]
+}
