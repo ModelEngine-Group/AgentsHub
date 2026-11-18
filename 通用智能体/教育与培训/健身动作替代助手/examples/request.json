@@ -1,0 +1,5 @@
+{
+  "pattern": "pull",
+  "equipment": "dumbbell",
+  "constraints": "no_floor,no_overhead"
+}
