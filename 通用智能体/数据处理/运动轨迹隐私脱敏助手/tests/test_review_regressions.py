@@ -133,4 +133,3 @@ class SpecificReviewTests(unittest.TestCase):
         for value in (None,1,'bad',[]):
             data=copy.deepcopy(EXAMPLE);data['zones']=[value]
             self.assertEqual(self.call(data)['status'],'error')
-
