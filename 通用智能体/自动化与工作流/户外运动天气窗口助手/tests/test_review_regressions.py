@@ -142,4 +142,3 @@ class SpecificReviewTests(unittest.TestCase):
         data['window']['start']=module.iso(module.instant(data['window']['start'])-timedelta(hours=1))
         result=self.assert_ok(data)
         self.assertFalse(result['coverage_complete']);self.assertTrue(result['diagnostics'])
-
