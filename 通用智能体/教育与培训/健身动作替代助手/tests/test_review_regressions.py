@@ -26,4 +26,3 @@ class AlternativesReviewTests(unittest.TestCase):
 
     def test_unhashable_pattern_has_a_helpful_value_error(self):
         with self.assertRaises(ValueError):module.find_fitness_alternatives([])
-
