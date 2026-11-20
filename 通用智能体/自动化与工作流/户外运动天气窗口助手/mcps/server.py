@@ -1,4 +1,5 @@
 from runtime import *
+from pathlib import Path
 
 from datetime import datetime,timedelta,timezone
 
@@ -35,7 +36,8 @@ def analyze(data):
     if low>high: raise ValueError('temperature bounds inverted')
     rain=number(thresholds.get('rain_probability_max_percent'),'rain threshold',0,100); wind=number(thresholds.get('wind_max_kmh'),'wind threshold',0,400); aqi=number(thresholds.get('us_aqi_max'),'US AQI threshold',0,1000)
     minimum=integer(data.get('minimum_minutes',60),'minimum minutes',1,1440)
-    accepted=[]; rejected=[]; known=set()
+    if not values: raise ValueError('forecast is empty; supply data covering the requested window')
+    accepted=[]; rejected=[]; known=set(); coverage=[]
     for row in values:
         obj(row); stamp=instant(row.get('start'))
         if stamp in known: raise ValueError('duplicate forecast timestamp')
@@ -45,11 +47,16 @@ def analyze(data):
         if any(value is None for value in metrics): rejected.append({'start':iso(stamp),'reason':'missing forecast metric'}); continue
         for metric in metrics: number(metric,'forecast metric')
         if not -100<=metrics[0]<=80 or not 0<=metrics[1]<=100 or metrics[2]<0 or metrics[3]<0: raise ValueError('invalid forecast metric range')
+        coverage.append((max(start,stamp),min(end,until)))
         if low<=metrics[0]<=high and metrics[1]<=rain and metrics[2]<=wind and metrics[3]<=aqi: accepted.append((max(start,stamp),min(end,until)))
         else: rejected.append({'start':iso(stamp),'reason':'one or more user thresholds exceeded'})
+    covered=merge_spans(coverage)
+    if not covered: raise ValueError('no usable forecast measurements cover the requested window; this is missing data, not an unsuitable-weather result')
+    coverage_complete=len(covered)==1 and covered[0]==(start,end)
+    diagnostics=[] if coverage_complete else ['Forecast only partially covers the requested window; no conclusion is available for the missing periods.']
     intervals=merge_spans(accepted)
     windows=[{'start':iso(a),'end':iso(b),'minutes':round((b-a).total_seconds()/60,4)} for a,b in intervals if (b-a).total_seconds()>=minimum*60]
-    return {'source':source,'thresholds':thresholds,'windows':windows,'window_count':len(windows),'rejected_hours':rejected,'note':'阈值由使用者设定，候选窗口不等于适合个人运动的保证；出发前复核当地预警。','_artifacts':[('weather-windows.json',json.dumps({'source':source,'windows':windows},ensure_ascii=False,indent=2),'application/json')]}
+    return {'source':source,'thresholds':thresholds,'windows':windows,'window_count':len(windows),'coverage_complete':coverage_complete,'coverage_intervals':[{'start':iso(a),'end':iso(b)} for a,b in covered],'diagnostics':diagnostics,'rejected_hours':rejected,'note':'阈值由使用者设定，候选窗口不等于适合个人运动的保证；出发前复核当地预警。','_artifacts':[('weather-windows.json',json.dumps({'source':source,'windows':windows},ensure_ascii=False,indent=2),'application/json')]}
 
 runtime = Runtime('fitness-weather-window', '户外运动天气窗口助手', 'fitness_weather_window', '读取实时天气与空气质量预报或明确标注的样例，按使用者阈值筛选连续候选时段。', package_root=Path(__file__).resolve().parents[1])
 
