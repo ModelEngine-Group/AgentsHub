@@ -1,11 +1,13 @@
 from runtime import *
+from pathlib import Path
 
 import math
 import xml.etree.ElementTree as ET
 
 def analyze(data):
     raw=text(data.get('gpx'),'gpx',800000)
-    if '<!DOCTYPE' in raw.upper() or '<!ENTITY' in raw.upper(): raise ValueError('DTD and entities are not accepted')
+    upper=raw.upper()
+    if '<!DOCTYPE' in upper or '<!ENTITY' in upper: raise ValueError('DTD and entities are not accepted')
     try: source=ET.fromstring(raw)
     except ET.ParseError: raise ValueError('invalid GPX XML')
     namespace='http://www.topografix.com/GPX/1/1'; tag=lambda name:'{'+namespace+'}'+name
@@ -32,7 +34,7 @@ def analyze(data):
             t=max(0,min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy))) if dx or dy else 0
             if math.hypot(ax+t*dx,ay+t*dy)<=zone[2]: return True
         return False
-    ET.register_namespace('',namespace); output=ET.Element(tag('gpx'),version='1.1',creator='fitness-gpx-privacy')
+    output=ET.Element(tag('gpx'),version='1.1',creator='fitness-gpx-privacy')
     track=ET.SubElement(output,tag('trk')); count=removed=breaks=0; kept_points=[]
     for segment in source.findall('.//'+tag('trkseg')):
         destination=None; previous=None
