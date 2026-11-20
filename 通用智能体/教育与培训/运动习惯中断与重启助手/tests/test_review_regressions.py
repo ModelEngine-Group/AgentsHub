@@ -24,4 +24,3 @@ class HabitReviewTests(unittest.TestCase):
     def test_unhashable_status_and_reason_are_value_errors(self):
         for status,reason in (([],None),('missed',[])):
             with self.assertRaises(ValueError):module.review_fitness_habit(json.dumps([{'id':'x','date':'2026-11-18','status':status,'reason':reason}]),'2026-11-18')
-
