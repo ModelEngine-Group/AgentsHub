@@ -139,4 +139,3 @@ class SpecificReviewTests(unittest.TestCase):
         data=copy.deepcopy(EXAMPLE);food=copy.deepcopy(data['foods'][0])
         data['foods']=[dict(food,id='food-'+str(i),max_portions_per_serving=6) for i in range(6)]
         result=self.call(data);self.assertEqual(result['status'],'error');self.assertIn('100000',result['message'])
-
