@@ -1,4 +1,5 @@
 from runtime import *
+from pathlib import Path
 
 def analyze(data):
     rubric=obj(data.get('rubric'),'rubric'); source=obj(rubric.get('source'),'source')
@@ -11,7 +12,7 @@ def analyze(data):
     if not events or set(measurements)-set(events): raise ValueError('unknown or empty event set')
     weights=[number(event.get('weight'),'weight',0,100) for event in events.values()]
     if abs(sum(weights)-100)>1e-8: raise ValueError('weights must sum to 100')
-    def bands_score(value,bands,maximum):
+    def bands_score(value,bands,maximum,unmatched=None):
         bands=rows(bands,'bands',100)
         if not bands: raise ValueError('bands required')
         intervals=[]
@@ -29,6 +30,7 @@ def analyze(data):
             if a[1]>b[0] or a[1]==b[0] and a[3] and b[2]: raise ValueError('overlapping scoring bands')
         if value is None: return None
         matches=[band[4] for band in intervals if (value>band[0] or value==band[0] and band[2]) and (value<band[1] or value==band[1] and band[3])]
+        if not matches and unmatched is not None: return unmatched
         if len(matches)!=1: raise ValueError('measurement outside exactly one scoring band')
         return matches[0]
     detail=[]; missing=[]; standard=0; values={}
@@ -46,7 +48,7 @@ def analyze(data):
     bonus_rules=unique(rows(rubric.get('bonuses',[]),'bonuses',2),'event_id')
     for identity,bonus in bonus_rules.items():
         if identity not in events: raise ValueError('unknown bonus event')
-        score=bands_score(values.get(identity),bonus.get('bands'),10)
+        score=bands_score(values.get(identity),bonus.get('bands'),10,unmatched=0)
         if identity in values:
             bonus_total+=score
             bonuses.append({'event_id':identity,'bonus':score,'rule_ref':bonus.get('rule_ref',identity)})
