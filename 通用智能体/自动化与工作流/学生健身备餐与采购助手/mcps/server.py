@@ -1,4 +1,5 @@
 from runtime import *
+from pathlib import Path
 
 from decimal import Decimal,ROUND_CEILING
 import itertools
@@ -28,23 +29,33 @@ def analyze(data):
         label=obj(food.get('per_100g'),'nutrition label')
         for metric in targets: number(label.get(metric),'nutrition '+metric,0,10000)
         accepted.append((identity,food,portion,package,price,inventory,max_units,label))
-    if math.prod(item[6]+1 for item in accepted)>200000: raise ValueError('combination limit exceeded; reduce food options or portion counts')
+    combination_count=math.prod(item[6]+1 for item in accepted)
+    if combination_count>100000: raise ValueError('combination limit exceeded (100000); reduce food options or portion counts')
+    bounds={metric:(Decimal(str(targets[metric].get('min',0))),Decimal(str(targets[metric].get('max',100000)))) for metric in targets}
+    choices=[]
+    for identity,food,portion,package,price,inventory,max_units,label in accepted:
+        portion_d,package_d,inventory_d=map(lambda value:Decimal(str(value)),(portion,package,inventory))
+        nutrients={metric:Decimal(str(label[metric]))*portion_d/100 for metric in targets}
+        options=[]
+        for units in range(max_units+1):
+            used=portion_d*units*servings; need=max(Decimal(0),used-inventory_d)
+            packages=int((need/package_d).to_integral_value(rounding=ROUND_CEILING)) if units else 0
+            remaining=inventory_d+packages*package_d-used if units else Decimal(0)
+            item={'id':identity,'portions_per_serving':units,'used_g':float(used),'packages_to_buy':packages,'cost_cents':packages*price,'remaining_g':float(remaining)}
+            options.append(({metric:value*units for metric,value in nutrients.items()},item,remaining))
+        choices.append(options)
     best=None; feasible=0
-    for counts in itertools.product(*(range(item[6]+1) for item in accepted)):
+    for counts in itertools.product(*(range(len(options)) for options in choices)):
         if not any(counts): continue
-        totals={metric:sum(Decimal(str(item[7][metric]))*Decimal(str(item[2]))*units/100 for item,units in zip(accepted,counts)) for metric in targets}
-        if any(value<Decimal(str(targets[metric].get('min',0))) or value>Decimal(str(targets[metric].get('max',100000))) for metric,value in totals.items()): continue
-        shopping=[]; total_cost=0; leftover=Decimal(0)
-        for item,units in zip(accepted,counts):
-            if not units: continue
-            identity,food,portion,package,price,inventory,_,label=item
-            used=Decimal(str(portion))*units*servings; need=max(Decimal(0),used-Decimal(str(inventory)))
-            packages=int((need/Decimal(str(package))).to_integral_value(rounding=ROUND_CEILING)); cost=packages*price; remaining=Decimal(str(inventory))+packages*Decimal(str(package))-used
-            total_cost+=cost; leftover+=remaining
-            shopping.append({'id':identity,'portions_per_serving':units,'used_g':float(used),'packages_to_buy':packages,'cost_cents':cost,'remaining_g':float(remaining)})
+        selected=[options[units] for options,units in zip(choices,counts)]
+        total_cost=sum(choice[1]['cost_cents'] for choice in selected)
         if total_cost>budget: continue
-        feasible+=1; rank=(total_cost,float(leftover),sum(counts),counts)
-        if best is None or rank<best[0]: best=(rank,shopping,{metric:float(value) for metric,value in totals.items()})
+        totals={metric:sum((choice[0][metric] for choice in selected),Decimal(0)) for metric in targets}
+        if any(not bounds[metric][0]<=value<=bounds[metric][1] for metric,value in totals.items()): continue
+        feasible+=1; leftover=sum((choice[2] for choice in selected),Decimal(0)); rank=(total_cost,float(leftover),sum(counts),counts)
+        if best is None or rank<best[0]:
+            shopping=[choice[1] for choice,units in zip(selected,counts) if units]
+            best=(rank,shopping,{metric:float(value) for metric,value in totals.items()})
     if best is None: return {'feasible':False,'feasible_combination_count':0,'excluded_foods':rejected,'note':'在给定食材、份数范围、标签、目标和预算内无可行组合；请由使用者调整条件。'}
     _,shopping,nutrients=best
     return {'feasible':True,'servings':servings,'total_cost_cents':sum(item['cost_cents'] for item in shopping),'nutrients_per_serving':nutrients,'shopping':shopping,'feasible_combination_count':feasible,'excluded_foods':rejected,'note':'营养值来自使用者提供的标签；这是给定目标下的采购计算，不自动制定减重或治疗饮食。','_artifacts':[('shopping-list.csv',csv_text(shopping,['id','portions_per_serving','used_g','packages_to_buy','cost_cents','remaining_g']),'text/csv')]}
