@@ -27,7 +27,7 @@ class HabitTests(unittest.TestCase):
 
     def test_duplicate_deduplicates_and_conflict_fails(self):
         rows = self.rows + [dict(self.rows[0])]
-        result = review_fitness_habit(str(rows), "2026-11-18")
+        result = review_fitness_habit(json.dumps(rows), "2026-11-18")
         self.assertEqual(result["duplicate_ids"], ["a"])
         rows[-1]["status"] = "missed"
         with self.assertRaises(ValueError):

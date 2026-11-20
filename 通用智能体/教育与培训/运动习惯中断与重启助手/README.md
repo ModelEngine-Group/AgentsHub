@@ -24,3 +24,7 @@ python -m unittest discover -s tests
 试问「请按示例记录，复盘已知完成率、主要障碍和下一步。」
 
 障碍代码支持 time、weather、equipment、motivation、discomfort、other。备选行动需本人确认；出现疼痛或明显不适时，优先暂停相关活动并寻求个体评估。资料与来源见 `knowledge.md`。
+
+## 2026-11-20 审阅修订
+
+checkins 必须使用 json.dumps 编码的 JSON 数组；缺失、类型错误或非法日期返回含记录 ID 的 ValueError 说明，窗口外记录在状态检查前排除。

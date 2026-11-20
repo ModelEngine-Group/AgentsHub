@@ -1,7 +1,6 @@
 """Review observed habit slots and explain barriers with concrete fallback actions."""
 
 import argparse
-import ast
 from collections import Counter
 from datetime import date, timedelta
 import json
@@ -18,24 +17,38 @@ FALLBACKS = {
 }
 
 
+def parse_local_date(value, label):
+    if not isinstance(value, str) or len(value) != 10:
+        raise ValueError(label + " must be YYYY-MM-DD text.")
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise ValueError(label + " must be a valid YYYY-MM-DD date.") from None
+
+
+def parse_record_array(value, label, limit, maximum):
+    if not isinstance(value, str) or len(value) > limit:
+        raise ValueError(label + " must be a bounded JSON-encoded array string.")
+    try:
+        data = json.loads(value, parse_constant=lambda token: (_ for _ in ()).throw(ValueError("Non-finite JSON number.")))
+    except (ValueError, TypeError):
+        raise ValueError(label + " must contain valid JSON; serialize arrays with json.dumps.") from None
+    if not isinstance(data, list) or len(data) > maximum:
+        raise ValueError(label + " must be an array with at most " + str(maximum) + " records.")
+    return data
+
+
 def review_fitness_habit(checkins: str, as_of: str, days: int = 14) -> dict:
     """Review habit slot JSON in the days ending on as_of (inclusive), using local dates.
     Each row needs id,date,status(completed/missed/unknown/planned_rest).
     A missed row may have reason=time/weather/equipment/motivation/discomfort/other.
     Unknown and rest entries stay outside the observed completion-rate denominator.
     """
-    end = date.fromisoformat(as_of)
+    end = parse_local_date(as_of, "as_of")
     if type(days) is not int or not 1 <= days <= 90:
         raise ValueError("days must be an integer from 1 to 90.")
     start = end - timedelta(days=days - 1)
-    if len(checkins) > 200_000:
-        raise ValueError("checkins exceeds 200,000 characters.")
-    try:
-        data = json.loads(checkins)
-    except json.JSONDecodeError:
-        data = ast.literal_eval(checkins)
-    if not isinstance(data, list) or len(data) > 1000:
-        raise ValueError("Supply an array of at most 1000 habit entries.")
+    data = parse_record_array(checkins, "checkins", 200_000, 1000)
     unique, duplicates = {}, []
     for row in data:
         if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"].strip():
@@ -50,16 +63,16 @@ def review_fitness_habit(checkins: str, as_of: str, days: int = 14) -> dict:
     reasons = Counter()
     included, excluded = [], []
     for identifier, row in sorted(unique.items()):
-        day = date.fromisoformat(row["date"])
-        status = row["status"]
-        if status not in counts:
-            raise ValueError("Use completed, missed, unknown or planned_rest.")
-        reason = row.get("reason", "other")
-        if status == "missed" and reason not in FALLBACKS:
-            raise ValueError("Choose a supported missed-entry reason.")
+        day = parse_local_date(row.get("date"), "entry " + identifier + " date")
         if not start <= day <= end:
             excluded.append(identifier)
             continue
+        status = row.get("status")
+        if not isinstance(status, str) or status not in counts:
+            raise ValueError("entry " + identifier + " status must be completed, missed, unknown or planned_rest.")
+        reason = row.get("reason", "other")
+        if status == "missed" and (not isinstance(reason, str) or reason not in FALLBACKS):
+            raise ValueError("entry " + identifier + " reason must be a supported missed-entry reason.")
         counts[status] += 1
         included.append(identifier)
         if status == "missed":

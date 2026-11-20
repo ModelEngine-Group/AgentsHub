@@ -42,7 +42,7 @@
           "name": "review_fitness_habit",
           "description": "Review habit slot JSON in the days ending on as_of (inclusive), using local dates.\nEach row needs id,date,status(completed/missed/unknown/planned_rest).\nA missed row may have reason=time/weather/equipment/motivation/discomfort/other.\nUnknown and rest entries stay outside the observed completion-rate denominator.",
           "description_zh": null,
-          "inputs": "{'checkins': {'type': 'string', 'description': 'see tool description'}, 'as_of': {'type': 'string', 'description': 'see tool description'}, 'days': {'default': 14, 'type': 'integer', 'description': 'see tool description'}}",
+          "inputs": "{\"checkins\": {\"type\": \"string\", \"description\": \"JSON-encoded array of check-in objects containing id, date and status.\"}, \"as_of\": {\"type\": \"string\", \"description\": \"Inclusive local reference date in YYYY-MM-DD format.\"}, \"days\": {\"default\": 14, \"type\": \"integer\", \"description\": \"Integer lookback window from 1 to 90 days.\"}}",
           "output_type": "object",
           "params": {},
           "source": "mcp",
