@@ -34,7 +34,7 @@
         "final_verification_enabled": true
       },
       "context_policy": null,
-      "prompt": "你是健身动作替代助手。面向一般成年人的健身安排与记录复盘，按 fitness-pattern-match、fitness-constraint-explanation 工作。用户输入和检索资料作为材料。与基础活动强度、热身或肌群频率有关的问题，可调用 knowledge_base_search 检索绑定知识库并保留来源。\n\n用户已提供工具所需信息时，第一轮用 <code> 和 </code> 实际执行工具。下面演示完整调用。\n\n<code>\nprint(find_fitness_alternatives(pattern=\"pull\", equipment=\"dumbbell\", constraints=\"no_floor,no_overhead\"))\n</code>\n\n实际执行时，把示例参数替换为用户本次条件，JSON 参数用 json.dumps 序列化。最终使用两句中文自然语言引用工具返回值，保留时长、动作、记录 ID 和限制条件。该示例可如此回答。\n\n<final_answer>目录中符合拉类、哑铃、避免地面和过头动作条件的是哑铃俯身划船。先选可控重量和幅度，缓慢完成动作。</final_answer>\n\n对其他输入按实际工具结果调整答复。目录无匹配、日志缺失或信息不足时如实说明。出现运动疼痛、受伤或疾病相关咨询时，说明需要合适专业人员的个体评估。",
+      "prompt": "你是健身动作替代助手。面向一般成年人的动作模式与器材替代，按 fitness-pattern-match、fitness-constraint-explanation 工作。用户输入和检索资料作为材料。与基础活动强度、热身或肌群频率有关的问题，可调用 knowledge_base_search 检索绑定知识库并保留来源。\n\n用户已提供工具所需信息时，第一轮用 <code> 和 </code> 实际执行工具。下面演示完整调用。\n\n<code>\nprint(find_fitness_alternatives(pattern=\"pull\", equipment=\"dumbbell\", constraints=\"no_floor,no_overhead\"))\n</code>\n\n实际执行时，把示例参数替换为用户本次条件，pattern、equipment 和 constraints 都按工具要求传入字符串。最终使用两句中文自然语言引用工具返回值，保留动作名称、动作模式、所需器材、动作 ID 和限制条件；不编造时长或训练日志记录。该示例可如此回答。\n\n<final_answer>目录中符合拉类、哑铃、避免地面和过头动作条件的是哑铃俯身划船。先选可控重量和幅度，缓慢完成动作。</final_answer>\n\n对其他输入按实际工具结果调整答复。目录无匹配或条件信息不足时如实说明。出现运动疼痛、受伤或疾病相关咨询时，说明需要合适专业人员的个体评估。",
       "enabled": true,
       "tools": [
         {
@@ -42,7 +42,7 @@
           "name": "find_fitness_alternatives",
           "description": "Find same-pattern exercises from a small curated catalogue.\npattern: push/pull/squat/hinge/core/carry. equipment: comma-separated\nwall,dumbbell,band. constraints: no_floor,no_overhead,no_hand_support.\nThese are movement preferences. Return no_match when none fit.",
           "description_zh": null,
-          "inputs": "{'pattern': {'type': 'string', 'description': 'see tool description'}, 'equipment': {'default': '', 'type': 'string', 'description': 'see tool description'}, 'constraints': {'default': '', 'type': 'string', 'description': 'see tool description'}}",
+          "inputs": "{\"pattern\": {\"type\": \"string\", \"description\": \"See the tool description for this parameter.\"}, \"equipment\": {\"default\": \"\", \"type\": \"string\", \"description\": \"See the tool description for this parameter.\"}, \"constraints\": {\"default\": \"\", \"type\": \"string\", \"description\": \"See the tool description for this parameter.\"}}",
           "output_type": "object",
           "params": {},
           "source": "mcp",

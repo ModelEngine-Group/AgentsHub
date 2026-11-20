@@ -1,6 +1,7 @@
 """Select alternatives that preserve a movement pattern and explicit constraints."""
 
 import argparse
+from copy import deepcopy
 import json
 
 
@@ -38,7 +39,7 @@ def find_fitness_alternatives(pattern: str, equipment: str = "", constraints: st
     wall,dumbbell,band. constraints: no_floor,no_overhead,no_hand_support.
     These are movement preferences. Return no_match when none fit.
     """
-    if pattern not in PATTERNS:
+    if not isinstance(pattern, str) or pattern not in PATTERNS:
         raise ValueError("Choose a supported movement pattern.")
     available = tokens(equipment, EQUIPMENT, "equipment")
     excluded = {CONSTRAINTS[key] for key in tokens(constraints, set(CONSTRAINTS), "constraints")}
@@ -48,9 +49,9 @@ def find_fitness_alternatives(pattern: str, equipment: str = "", constraints: st
         missing = sorted(set(row["equipment"]) - available)
         conflicts = sorted(set(row["tags"]) & excluded)
         if missing or conflicts:
-            rejected.append({"id": row["id"], "missing_equipment": missing, "excluded_tags": conflicts})
+            rejected.append({"id": row["id"], "name": row["name"], "missing_equipment": missing, "excluded_tags": conflicts})
         else:
-            accepted.append(dict(row))
+            accepted.append(deepcopy(row))
     return {"status": "matched" if accepted else "no_match", "pattern": pattern,
             "alternatives": accepted, "rejected": rejected,
             "note": "目录覆盖有限。替代时重新选择可控负荷与幅度，疼痛或明显不适时停止当前运动。"}
