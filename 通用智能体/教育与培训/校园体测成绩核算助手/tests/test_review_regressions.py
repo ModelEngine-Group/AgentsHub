@@ -142,4 +142,3 @@ class SpecificReviewTests(unittest.TestCase):
         data=copy.deepcopy(EXAMPLE);identity=next(iter(data['measurements']))
         data['rubric']['bonuses']=[{'event_id':identity,'bands':[{'min':0,'score':5},{'min':1,'score':6}]}]
         self.assertEqual(self.call(data)['status'],'error')
-
