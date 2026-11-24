@@ -1,0 +1,297 @@
+{
+  "project": "Nexent-Python-Course-Assistant",
+  "executed_at": "2026-11-24 19:50:24",
+  "python": "3.13.15",
+  "platform": "win32",
+  "root": "C:\\Users\\LEGION\\Documents\\Codex\\2026-11-23\\g-gen-b\\outputs\\Nexent-Python-Course-Assistant",
+  "total": 57,
+  "passed": 57,
+  "failed": 0,
+  "results": [
+    {
+      "test": "A1 知识库加载 6 篇文档",
+      "status": "PASS",
+      "detail": "实际 6 篇"
+    },
+    {
+      "test": "A2 章节切分产生可检索段落",
+      "status": "PASS",
+      "detail": "实际 45 个段落"
+    },
+    {
+      "test": "A3 manifest 与加载结果一致",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "A4 每篇文档都有稳定官方来源",
+      "status": "PASS",
+      "detail": "来源总数 22"
+    },
+    {
+      "test": "A5 每个来源 URL 为 docs.python.org / peps.python.org 稳定域",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "A6 知识库文件真实存在且可读",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "B01 变量与 input 类型转换",
+      "status": "PASS",
+      "detail": "top1=KB-01, 期望=KB-01, 命中数=3"
+    },
+    {
+      "test": "B02 变量是名字绑定",
+      "status": "PASS",
+      "detail": "top1=KB-01, 期望=KB-01, 命中数=3"
+    },
+    {
+      "test": "B03 循环 range 与 break",
+      "status": "PASS",
+      "detail": "top1=KB-02, 期望=KB-02, 命中数=3"
+    },
+    {
+      "test": "B04 条件分支只执行一个",
+      "status": "PASS",
+      "detail": "top1=KB-02, 期望=KB-02, 命中数=3"
+    },
+    {
+      "test": "B05 函数默认参数陷阱",
+      "status": "PASS",
+      "detail": "top1=KB-03, 期望=KB-03, 命中数=3"
+    },
+    {
+      "test": "B06 返回值与作用域",
+      "status": "PASS",
+      "detail": "top1=KB-03, 期望=KB-03, 命中数=3"
+    },
+    {
+      "test": "B07 列表 sort 返回 None",
+      "status": "PASS",
+      "detail": "top1=KB-04, 期望=KB-04, 命中数=3"
+    },
+    {
+      "test": "B08 字典取值与元组",
+      "status": "PASS",
+      "detail": "top1=KB-04, 期望=KB-04, 命中数=3"
+    },
+    {
+      "test": "B09 异常与文件",
+      "status": "PASS",
+      "detail": "top1=KB-05, 期望=KB-05, 命中数=3"
+    },
+    {
+      "test": "B10 常见错误与调试",
+      "status": "PASS",
+      "detail": "top1=KB-06, 期望=KB-06, 命中数=3"
+    },
+    {
+      "test": "B11 所有命中都带 sources 且含 source_file/references/origin",
+      "status": "PASS",
+      "detail": "校验 30 条命中"
+    },
+    {
+      "test": "B12 命中来源文件均真实存在",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "B13 命中片段确实来自对应文档原文",
+      "status": "PASS",
+      "detail": "逐条校验 30 条命中的片段原文归属"
+    },
+    {
+      "test": "C1 get_course_doc 返回全文",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "C2 get_course_doc 未知编号不抛异常",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "C3 list_course_topics 返回 6 个主题",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "C4 无关查询返回空结果而非编造",
+      "status": "PASS",
+      "detail": "returned=0"
+    },
+    {
+      "test": "C5 top_k 上限被遵守",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "C6 空查询不崩溃",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "D1 MCP initialize 握手",
+      "status": "PASS",
+      "detail": "protocol=2024-11-05"
+    },
+    {
+      "test": "D2 MCP tools/list 暴露 3 个工具",
+      "status": "PASS",
+      "detail": "['search_course_kb', 'get_course_doc', 'list_course_topics']"
+    },
+    {
+      "test": "D3 MCP tools/call 返回带来源检索结果",
+      "status": "PASS",
+      "detail": "top1=KB-03"
+    },
+    {
+      "test": "D4 MCP text 内容包含官方来源 URL",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "D5 MCP get_course_doc 返回全文与来源",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "D6 notification 不阻塞后续 ping",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "E1 HTTP 服务启动且 /health 正常",
+      "status": "PASS",
+      "detail": "port=18765, indexed=45"
+    },
+    {
+      "test": "E2 HTTP initialize 握手",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "E3 HTTP tools/call 命中 KB-06 且带来源",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "E4 HTTP SSE 响应格式可解析",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "F1 Skill 上传 zip 存在",
+      "status": "PASS",
+      "detail": "3728 bytes"
+    },
+    {
+      "test": "F2 zip 内含 SKILL.md 与参考资料",
+      "status": "PASS",
+      "detail": "2 个条目"
+    },
+    {
+      "test": "F3 SKILL.md 含合法 frontmatter",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "F4 zip 无损坏条目",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "F5 全项目无真实密钥/令牌特征",
+      "status": "PASS",
+      "detail": "0 命中"
+    },
+    {
+      "test": "G1 服务端支持版本列表与平台 SDK 一致",
+      "status": "PASS",
+      "detail": "['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25']"
+    },
+    {
+      "test": "G2 平台客户端 LATEST(2025-11-25) 被回显而非降级",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G3 未知/缺失版本回退到 2025-03-26（Streamable HTTP 起始版）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G4 initialize 返回版本可被平台客户端校验通过",
+      "status": "PASS",
+      "detail": "平台 mcp/client/session.py 会检查该值"
+    },
+    {
+      "test": "G5 不再固定返回 2024-11-05",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G6 process_bytes 处理 UTF-8 中文查询",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G7 非 UTF-8 字节返回 -32700 parse error",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G8 非法 JSON 返回 -32700",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G9 缺 jsonrpc 字段返回 -32600 Invalid Request",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G10 非对象（批量请求）返回 -32600",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G11 未知方法返回 -32601",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G12 通知（无 id）不产生响应",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G13 tools/call 未知工具返回 -32602",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G14 search_course_kb 拒绝 6 类非法参数",
+      "status": "PASS",
+      "detail": "6 组"
+    },
+    {
+      "test": "G15 合法参数通过校验",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G16 doc_id 格式校验",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "G17 参数错误以 isError=True 返回而非抛异常",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

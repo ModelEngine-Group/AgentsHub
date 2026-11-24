@@ -1,0 +1,84 @@
+{
+  "client": "platform mcp SDK (nexent-runtime container)",
+  "url": "http://host.docker.internal:8765/mcp",
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "test": "P0 平台 SDK LATEST_PROTOCOL_VERSION",
+      "status": "PASS",
+      "detail": "实际 2025-11-25"
+    },
+    {
+      "test": "P1 平台 ClientSession.initialize 握手成功",
+      "status": "PASS",
+      "detail": "server=python-course-kb v1.1.0 协商版本=2025-11-25"
+    },
+    {
+      "test": "P2 协商版本为平台支持的新版（非 2024-11-05）",
+      "status": "PASS",
+      "detail": "protocolVersion=2025-11-25"
+    },
+    {
+      "test": "P3 平台客户端列出 3 个工具",
+      "status": "PASS",
+      "detail": "['search_course_kb', 'get_course_doc', 'list_course_topics']"
+    },
+    {
+      "test": "P4 Q1 input 类型转换",
+      "status": "PASS",
+      "detail": "top1=KB-01 期望=KB-01 带来源=True"
+    },
+    {
+      "test": "P4b Q1 input 类型转换 文本含官方来源",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "P4 Q2 默认参数陷阱",
+      "status": "PASS",
+      "detail": "top1=KB-03 期望=KB-03 带来源=True"
+    },
+    {
+      "test": "P4b Q2 默认参数陷阱 文本含官方来源",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "P4 Q3 异常与文件",
+      "status": "PASS",
+      "detail": "top1=KB-05 期望=KB-05 带来源=True"
+    },
+    {
+      "test": "P4b Q3 异常与文件 文本含官方来源",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "P5 无关问题检索返回空结果（不编造）",
+      "status": "PASS",
+      "detail": "returned=0"
+    },
+    {
+      "test": "P5b 无关问题文本明确说明范围外",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "P6 非法参数被服务拒绝（isError）",
+      "status": "PASS",
+      "detail": "isError=True"
+    },
+    {
+      "test": "P7 平台客户端取全文",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "P8 平台客户端列出 6 个主题",
+      "status": "PASS",
+      "detail": "实际 6"
+    }
+  ]
+}

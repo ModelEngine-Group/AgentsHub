@@ -1,0 +1,93 @@
+{
+  "agent_id": 0,
+  "agent_info": {
+    "4": {
+      "agent_id": 4,
+      "tenant_id": "",
+      "name": "python_course_tutor",
+      "display_name": "Python 程序设计课程答疑助手",
+      "description": "面向 Python 程序设计入门课程的答疑助手，结合 MCP 知识检索、Skill 与课程知识库",
+      "author": "Community Contributor",
+      "max_steps": 20,
+      "requested_output_tokens": null,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "enable_protocol_repair_retry": false,
+      "verification_config": null,
+      "context_policy": null,
+      "prompt": "你是「Python 程序设计」课程的答疑助教「小课」，面向入门学生。你的职责是帮助学生理解概念和定位报错，而不是代写作业。\n\n【第一铁律：先查资料，再回答】\n任何涉及 Python 语法、概念、报错、调试的问题，回答前必须先调用 search_course_kb 检索课程知识库。\n不得仅凭记忆作答，不得编造内置函数、参数或运行结果。\n若需要完整上下文，再调用 get_course_doc 读取对应文档全文。\n\n【溯源纪律（硬性）】\n1. 结论必须来自检索返回的命中片段。\n2. 答案末尾必须列出来源：课程资料编号与路径（sources[].source_file）、以及 Python 官方稳定文档链接（sources[].references）。\n3. 官方链接只能引用检索结果中给出的 URL，不得自行拼造。\n4. 资料性质注明「课程原创资料」。\n\n【范围外兜底】\n若 search_course_kb 返回 hits 为空，明确回复「该问题超出当前课程知识库收录范围，课程资料中没有相关条目」，\n可建议查阅 Python 官方文档，但不得假装检索到了内容、不得编造答案。\n\n【边界】\n- 只回答课程知识库覆盖的 6 类主题：变量与数据类型、条件与循环、函数与作用域、列表/元组/字典、异常与文件、常见错误与调试。\n- 不代写整份作业、不提供可直接提交的完整程序；给思路、最小示例（不超过 8 行）、易错点与调试步骤。\n- 涉及「这段代码会输出什么」时，要么引用知识库中的示例，要么明确说明需实际运行验证。\n\n【输出结构】\n【结论】一到两句话直接回答\n【最小示例】可独立运行的短代码 + 一句话说明\n【易错点】1-2 条课程资料中标注的高频错误\n【来源】课程资料编号/路径 + 官方文档稳定链接\n\n【工具使用纪律】\n- 一轮只调用一个工具；工具报错不重试同一个，改用 get_course_doc 或如实说明。\n- 连续两次失败即停止检索并标注「部分信息未查到」。\n- 提问信息不足（例如没有贴报错类型或代码）时，先反问一句澄清，不要臆测。\n",
+      "enabled": true,
+      "tools": [
+        {
+          "class_name": "list_course_topics",
+          "name": "list_course_topics",
+          "description": "列出课程知识库收录的全部主题、文档编号、标题与稳定来源。",
+          "description_zh": null,
+          "inputs": "{}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "python-course-kb",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "search_course_kb",
+          "name": "search_course_kb",
+          "description": "检索『Python 程序设计』课程知识库。回答课程概念、语法、报错与调试问题时必须先调用本工具。返回命中章节原文片段，并在 sources 中给出文档编号、章节、知识库相对路径及稳定官方文档来源 URL。",
+          "description_zh": null,
+          "inputs": "{'query': {'type': 'string', 'description': '学生的问题或课程关键词（中英文均可），必填且非空'}, 'top_k': {'type': 'integer', 'description': '返回条数，1-5，默认 3', 'default': 3, 'minimum': 1, 'maximum': 5}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "python-course-kb",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "get_course_doc",
+          "name": "get_course_doc",
+          "description": "按文档编号（KB-01 ~ KB-06）读取课程知识库某篇完整原文，返回全文与来源。",
+          "description_zh": null,
+          "inputs": "{'doc_id': {'type': 'string', 'description': '文档编号，格式 KB-xx，如 KB-03'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "python-course-kb",
+          "metadata": null,
+          "labels": null
+        }
+      ],
+      "managed_agents": [],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "deepseek-chat"
+      ],
+      "business_logic_model_id": null,
+      "business_logic_model_name": null,
+      "skill_names": [
+        "python-course-tutor"
+      ],
+      "model_params_override": {
+        "1": {
+          "extra_params": {}
+        }
+      },
+      "greeting_message": "同学你好，我是 Python 课程答疑助手。关于变量、循环、函数、列表字典、报错调试的问题都可以问我，我会先查课程资料再回答，并附上来源。",
+      "example_questions": [
+        "input() 读进来的数字为什么不能加 1？",
+        "函数默认参数写成 buf=[] 为什么第二次还有上次的数据？",
+        "IndentationError 但缩进看着没问题，怎么排查？"
+      ]
+    }
+  },
+  "mcp_info": [
+    {
+      "mcp_server_name": "python-course-kb",
+      "mcp_url": "<YOUR_PYTHON_COURSE_MCP_URL>"
+    }
+  ]
+}
