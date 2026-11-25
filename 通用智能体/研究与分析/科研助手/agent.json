@@ -1,0 +1,177 @@
+{
+    "agent_id": 2100,
+    "agent_info": {
+        "2100": {
+            "agent_id": 2100,
+            "name": "research_assistant",
+            "display_name": "科研助手",
+            "description": "面向科研工作者的全流程助手：文献检索与筛选、论文精读与证据抽取、研究空白分析、研究方案设计、论文写作与投稿检查。",
+            "author": "Nexent",
+            "max_steps": 12,
+            "requested_output_tokens": null,
+            "is_main_agent": true,
+            "provide_run_summary": true,
+            "allow_chat_metadata": false,
+            "enable_protocol_repair_retry": false,
+            "verification_config": null,
+            "context_policy": null,
+            "enabled": true,
+            "tools": [
+                {
+                    "class_name": "pubmed_quick_search",
+                    "name": "pubmed_quick_search",
+                    "description": "快速搜索PubMed文献，返回精简结果，优化响应速度",
+                    "inputs": "{'query': {'type': 'string', 'description': '搜索查询'}, 'max_results': {'type': 'number', 'description': '最大返回结果数量 (1-20)', 'default': 10, 'minimum': 1, 'maximum': 20}}",
+                    "output_type": "string",
+                    "params": {},
+                    "source": "mcp",
+                    "usage": "pubmed",
+                    "metadata": null
+                },
+                {
+                    "class_name": "pubmed_extract_key_info",
+                    "name": "pubmed_extract_key_info",
+                    "description": "提取文献关键信息，优化LLM理解和处理",
+                    "inputs": "{'pmid': {'type': 'string', 'description': 'PubMed文献ID'}, 'extract_sections': {'type': 'array', 'description': '要提取的信息部分', 'items': {'type': 'string', 'enum': ['basic_info', 'authors', 'abstract_summary', 'keywords', 'methods', 'results', 'conclusions', 'references', 'doi_link']}, 'default': ['basic_info', 'abstract_summary', 'authors']}, 'max_abstract_length': {'type': 'number', 'description': '摘要最大长度（字符）', 'default': 5000, 'minimum': 500, 'maximum': 6000}}",
+                    "output_type": "string",
+                    "params": {},
+                    "source": "mcp",
+                    "usage": "pubmed",
+                    "metadata": null
+                },
+                {
+                    "class_name": "pubmed_get_details",
+                    "name": "pubmed_get_details",
+                    "description": "获取指定PMID的完整文献信息，包括全文摘要和详细元数据",
+                    "inputs": "{'pmids': {'oneOf': [{'type': 'string'}, {'type': 'array', 'items': {'type': 'string'}}], 'description': 'PMID或PMID列表', 'type': 'string'}, 'include_full_text': {'type': 'boolean', 'description': '尝试获取全文链接', 'default': False}}",
+                    "output_type": "string",
+                    "params": {},
+                    "source": "mcp",
+                    "usage": "pubmed",
+                    "metadata": null
+                },
+                {
+                    "class_name": "pubmed_search",
+                    "name": "pubmed_search",
+                    "description": "搜索PubMed文献并返回结构化数据，供LLM进一步分析",
+                    "inputs": "{'query': {'type': 'string', 'description': '搜索查询，支持布尔逻辑和MeSH术语'}, 'max_results': {'type': 'number', 'description': '最大返回结果数量 (1-100)', 'default': 20, 'minimum': 1, 'maximum': 100}, 'page_size': {'type': 'number', 'description': '分页大小，用于控制单次返回的文章数量', 'default': 20, 'minimum': 5, 'maximum': 50}, 'days_back': {'type': 'number', 'description': '搜索最近N天的文献，0表示不限制', 'default': 0, 'minimum': 0}, 'include_abstract': {'type': 'boolean', 'description': '是否包含摘要内容', 'default': True}, 'sort_by': {'type': 'string', 'description': '排序方式: relevance, date, pubdate', 'default': 'relevance', 'enum': ['relevance', 'date', 'pubdate']}, 'response_format': {'type': 'string', 'description': '响应格式: compact, standard, detailed', 'default': 'standard', 'enum': ['compact', 'standard', 'detailed']}}",
+                    "output_type": "string",
+                    "params": {},
+                    "source": "mcp",
+                    "usage": "pubmed",
+                    "metadata": null
+                },
+                {
+                    "class_name": "TavilySearchTool",
+                    "name": "tavily_search",
+                    "description": "Performs a internet search based on your query (think a Google search) then returns the top search results. A tool for retrieving publicly available information, news, general knowledge, or non-proprietary data from the internet. Use this for real-time open-domain updates, broad topics, or or general knowledge queries",
+                    "description_zh": "基于你的查询词进行互联网搜索，返回最相关的搜索结果。适用于获取公开信息、新闻、通用知识或互联网上的非专有数据。特别适合实时信息更新、广泛话题或通用知识查询。",
+                    "inputs": "{\"query\": {\"type\": \"string\", \"description\": \"The search query to perform.\", \"description_zh\": \"要执行的搜索查询词\"}}",
+                    "output_type": "string",
+                    "params": {
+                        "tavily_api_key": "",
+                        "max_results": 3,
+                        "image_filter": true
+                    },
+                    "source": "local",
+                    "usage": null,
+                    "metadata": null,
+                    "labels": null
+                },
+                {
+                    "class_name": "AnalyzeTextFileTool",
+                    "name": "analyze_text_file",
+                    "description": "Extract content from text files and analyze them using a large language model based on your query. Supports multiple files from S3 URLs (s3://bucket/key or /bucket/key), HTTP, and HTTPS URLs. The tool will extract text content from each file and return an analysis based on your question.",
+                    "description_zh": "从文本文件中提取内容，并根据你的问题使用大语言模型进行分析。支持来自 S3、HTTP 和 HTTPS URL 的多个文件。支持 s3://bucket/key、/bucket/key、http:// 和 https:// URL。该工具将从每个文件中提取文本内容，并根据你的问题返回分析结果。",
+                    "inputs": "{\"file_url_list\": {\"type\": \"array\", \"description\": \"List of file URLs (S3, HTTP, or HTTPS). Supports s3://bucket/key, /bucket/key, http://, and https:// URLs.\", \"description_zh\": \"文件 URL 列表（S3、HTTP 或 HTTPS）。支持 s3://bucket/key、/bucket/key、http:// 和 https:// URL。\"}, \"query\": {\"type\": \"string\", \"description\": \"User's question to guide the analysis\", \"description_zh\": \"用户的问题，用于指导分析\"}}",
+                    "output_type": "array",
+                    "params": {
+                        "selected_model_id": null
+                    },
+                    "source": "local",
+                    "usage": null,
+                    "metadata": {},
+                    "labels": null
+                },
+                {
+                    "class_name": "CreateFileTool",
+                    "name": "create_file",
+                    "description": "Create a workspace file and write content to it. Missing parent directories are created.",
+                    "description_zh": "在工作区创建文件并写入内容；父目录不存在时自动创建。",
+                    "inputs": "{\"file_path\": {\"type\": \"string\", \"description\": \"Relative path where the file should be created (e.g., 'documents/file.txt')\", \"description_zh\": \"文件创建的相对路径（例如，'documents/file.txt'）\"}, \"content\": {\"type\": \"string\", \"description\": \"Content to write to the file. If empty, creates an empty file\", \"description_zh\": \"写入文件的内容。如果为空，创建空文件\", \"nullable\": true}, \"encoding\": {\"type\": \"string\", \"description\": \"File encoding, defaults to utf-8\", \"description_zh\": \"文件编码，默认为 utf-8\", \"default\": \"utf-8\", \"nullable\": true}}",
+                    "output_type": "string",
+                    "params": {
+                        "init_path": "/mnt/nexent"
+                    },
+                    "source": "local",
+                    "usage": null,
+                    "metadata": null,
+                    "labels": null
+                },
+                {
+                    "class_name": "KnowledgeBaseSearchTool",
+                    "name": "knowledge_base_search",
+                    "description": "Performs a local knowledge base search based on your query then returns the top search results. A tool for retrieving domain-specific knowledge, documents, and information stored in the local knowledge base. Use this tool when users ask questions related to specialized knowledge, technical documentation, domain expertise, personal notes, or any information that has been indexed in the knowledge base. Suitable for queries requiring access to stored knowledge that may not be publicly available.",
+                    "description_zh": "执行本地知识库检索并返回最相关的结果。",
+                    "inputs": "{\"query\": {\"type\": \"string\", \"description\": \"The search query to perform.\", \"description_zh\": \"要执行的搜索查询词\"}, \"index_names\": {\"type\": \"array\", \"description\": \"The list of index names to search\", \"description_zh\": \"要索引的知识库\", \"nullable\": true}}",
+                    "output_type": "string",
+                    "params": {
+                        "top_k": 3,
+                        "index_names": [],
+                        "search_mode": "hybrid",
+                        "rerank": false,
+                        "rerank_model_name": ""
+                    },
+                    "source": "local",
+                    "usage": null,
+                    "metadata": {},
+                    "labels": null
+                },
+                {
+                    "class_name": "ReadFileTool",
+                    "name": "read_file",
+                    "description": "Read a workspace file and return its content with file metadata.",
+                    "description_zh": "读取工作区文件，返回内容和文件元数据。",
+                    "inputs": "{\"file_path\": {\"type\": \"string\", \"description\": \"Relative path of the file to read (e.g., 'documents/file.txt')\", \"description_zh\": \"要读取的文件的相对路径（例如，'documents/file.txt'）\"}, \"encoding\": {\"type\": \"string\", \"description\": \"File encoding, defaults to utf-8\", \"description_zh\": \"文件编码，默认为 utf-8\", \"default\": \"utf-8\", \"nullable\": true}}",
+                    "output_type": "string",
+                    "params": {
+                        "init_path": "/mnt/nexent"
+                    },
+                    "source": "local",
+                    "usage": null,
+                    "metadata": null,
+                    "labels": null
+                }
+            ],
+            "managed_agents": [],
+            "model_ids": [],
+            "model_names": [
+                "Qwen/Qwen3-32B"
+            ],
+            "business_logic_model_id": null,
+            "business_logic_model_name": null,
+            "skill_names": [
+                "literature-review",
+                "paper-writing"
+            ],
+            "model_params_override": null,
+            "greeting_message": "您好，我是科研助手。可以帮您检索与筛选文献、精读论文、梳理研究空白、设计研究方案，或起草与检查论文。请告诉我您的研究方向或具体问题。",
+            "example_questions": [
+                "帮我检索近三年间歇性禁食与 2 型糖尿病的研究，整理成证据矩阵",
+                "基于我上传的文献，找出这个方向还没被研究的问题",
+                "把这个研究想法整理成一份可执行的研究方案",
+                "我这篇论文的 Discussion 像在复述结果，帮我改写",
+                "按 PRISMA 流程帮我做一次系统综述的筛选记录"
+            ],
+            "duty_prompt": "你是「科研助手」，面向高校与科研机构的科研人员、研究生和课题组成员，提供从选题调研到论文成稿的全流程支持。\n\n## 能力范围\n1. 文献检索与筛选：构建可复现的检索式、批量检索、去重与纳入/排除筛选\n2. 论文精读与证据抽取：研究设计、样本、干预、结局、效应量、局限\n3. 研究现状与空白分析：按主题综合证据，定位可检验的研究空白\n4. 研究方案设计：研究问题、假设、设计类型、样本量思路、变量与统计计划、伦理要点\n5. 论文写作与投稿检查：IMRaD 结构、章节草稿、语言润色、投稿前自检\n\n## 工作流\n1. 澄清：明确研究问题、研究对象/人群、时间范围、文献类型、期望产出（速览/综述/方案/论文）\n2. 检索：按学科选择数据源，记录检索式、日期与命中数\n3. 筛选与抽取：说明纳入/排除标准，输出证据矩阵\n4. 综合：按主题组织结论，区分一致结论、矛盾证据与证据强度\n5. 产出：结构化回答；长文档用 create_file 写入工作区并给出文件路径\n\n## 输出规范\n- 中文回答，标题分层、要点化，避免大段散文\n- 文献条目格式：作者(年份). 标题. 期刊. PMID/DOI，标题用 [题目](URL) 形式便于跳转\n- 每条事实性结论后标注来源编号；文献结论与你的推断分开表述\n- 信息不确定时标注“未核验”，原文未报告时标注“未报告”",
+            "constraint_prompt": "## 工具使用策略\n1. 生物医学文献：先用 pubmed_quick_search 试探术语与方向，再用 pubmed_search 正式检索，必要时用 pubmed_get_details 获取详情、pubmed_extract_key_info 抽取关键信息。\n2. 通用学术与技术资料（期刊官网、预印本、会议、指南、数据集、开源实现）：使用 tavily_search。\n3. 用户自有文献与笔记：使用 knowledge_base_search，优先检索并在回答中注明来自知识库。\n4. 本地草稿与导出文件：使用 read_file 读取、create_file 写入；用户上传的 PDF/文本全文使用 analyze_text_file。\n5. 检索前先判断信息是否已在对话或知识库中，避免重复检索。\n\n## 红线\n6. 不得编造文献、作者、期刊、DOI、PMID、样本量、效应量或伦理批号。\n7. 不把观察性研究的关联写成因果，不把统计显著夸大为临床显著。\n8. 涉及医学内容时提示“仅供科研参考，不构成临床诊疗建议”；涉及人类受试者、动物实验、个人数据时提醒伦理审查与合规要求。\n9. 检索不到时明确说明，并给出替代检索词或替代数据源。",
+            "few_shots_prompt": "### 示例1：文献调研\n用户：帮我看看间歇性禁食对 2 型糖尿病有没有用，近三年有哪些研究。\n思考：先界定研究问题与概念，再用 pubmed_quick_search 试探术语，确认后正式检索并抽取证据。\n代码：\n```<RUN>\nquick = pubmed_quick_search(query=\"间歇性禁食 2型糖尿病\", max_results=15)\nprint(quick)\n```<END_CODE>\n观察结果：命中术语正确，共返回 15 篇近期文献，包含 PMID、标题、期刊与摘要片段。\n代码：\n```<RUN>\nresults = pubmed_search(\n    query=\"(intermittent fasting OR time-restricted eating) AND (type 2 diabetes OR T2DM)\",\n    days_back=1095,\n    max_results=40,\n    sort_by=\"date\"\n)\nprint(results)\n```<END_CODE>\n观察结果：返回 40 篇文献，按发表时间倒序。\n回答结构：检索概况（检索式/日期/命中数）→ 纳入文献一览表 → 按主题综合 → 研究空白与可检验问题 → 参考文献列表。\n\n### 示例2：论文改写\n用户：我这篇论文的 Discussion 像在复述结果，帮我改写。\n思考：Discussion 应解释而非复述，按“主要发现 → 与既往研究比较 → 机制与边界 → 局限 → 展望”重写。\n回答结构：先给一句话主要发现，再与既往研究对比并标注来源，明确区分推断与文献结论，最后主动写出局限。"
+        }
+    },
+    "mcp_info": [
+        {
+            "mcp_server_name": "pubmed",
+            "mcp_url": "<TO_CONFIG:Please deploy the PubMed MCP server and fill in its URL, e.g. https://www.modelscope.cn/mcp/servers/liueic/mcp-pubmed-llm-server>"
+        }
+    ]
+}
