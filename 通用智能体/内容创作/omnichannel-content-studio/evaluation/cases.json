@@ -1,0 +1,147 @@
+{
+  "version": "0.1.0",
+  "agent": "omnichannel_content_studio",
+  "description": "回归用例集。每条给出输入、期望判定与关键断言，用于改动规则引擎后快速验证行为未漂移。断言只检查可确定的字段（verdict、命中词、覆盖率区间），不对文案质量作判断。",
+  "cases": [
+    {
+      "id": "EC-01",
+      "capability": "选题简报门禁",
+      "tool": "check_brief",
+      "input": {
+        "brief": {
+          "target_audience": "准备装修的小户型住户",
+          "core_message": "",
+          "supporting_points": "",
+          "cta": "",
+          "differentiator": ""
+        }
+      },
+      "expect": {
+        "verdict": "blocked",
+        "missing_labels": ["核心主张", "支撑点", "行动引导", "差异点"],
+        "assert": "coverage <= 0.25"
+      },
+      "why": "缺四项必填时必须阻断，且只报缺失项，不自行补全"
+    },
+    {
+      "id": "EC-02",
+      "capability": "选题简报放行",
+      "tool": "check_brief",
+      "input": {
+        "brief": {
+          "target_audience": "准备装修的 60–80㎡ 首次购房者，预算 2000 元以内",
+          "core_message": "小户型选净水器只看通量、滤芯年成本、安装尺寸三个参数",
+          "supporting_points": ["通量与厨下空间对应关系", "滤芯年成本 12 个月约 480 元", "厨下高度不足 45cm 多数机型装不进"],
+          "cta": "评论区回复「参数表」领取对照表",
+          "differentiator": "三个参数做成可打印对照表"
+        }
+      },
+      "expect": {
+        "verdict": "ready",
+        "coverage": 1.0
+      },
+      "why": "五项齐全且支撑点达 2 条以上时放行"
+    },
+    {
+      "id": "EC-03",
+      "capability": "标题评分：空标题",
+      "tool": "score_title",
+      "input": {"title": "", "platform": "wechat"},
+      "expect": {"score": 0.0, "dimensions": []},
+      "why": "空标题曾因各维度默认给分拿到 20 分，已改为直接返回 0"
+    },
+    {
+      "id": "EC-04",
+      "capability": "标题评分：合格标题",
+      "tool": "score_title",
+      "input": {"title": "小户型净水器怎么选｜3 个参数就够", "platform": "xiaohongshu", "keyword": "净水器"},
+      "expect": {
+        "score_min": 78,
+        "band": "可直接用",
+        "dimensions_sum_equals_score": true
+      },
+      "why": "结构完整（疑问 + 数字 + 关键词前置）应落在 80 分附近"
+    },
+    {
+      "id": "EC-05",
+      "capability": "标题评分：绝对化用语扣分",
+      "tool": "score_title",
+      "input": {"title": "小户型最好用的净水器", "platform": "xiaohongshu", "keyword": "净水器"},
+      "expect": {
+        "score_max": 55,
+        "dimension_evidence_contains": "最"
+      },
+      "why": "结构力与价值承诺为 0，且「最」应在「具体不空泛」维度被扣分"
+    },
+    {
+      "id": "EC-06",
+      "capability": "合规：绝对化用语",
+      "tool": "check_compliance",
+      "input": {"text": "全网最低价，绝对值得买"},
+      "expect": {
+        "verdict": "block",
+        "words": ["全网最低", "绝对"]
+      },
+      "why": "两处均为《广告法》第九条风险词"
+    },
+    {
+      "id": "EC-07",
+      "capability": "合规：豁免与去重",
+      "tool": "check_compliance",
+      "input": {"text": "最后总结：第一步先做数据清理，最近三天数据稳定"},
+      "expect": {"verdict": "pass", "hits": []},
+      "why": "「最后」「第一步」「最近」不是最高级用法；过度报错会让使用者放弃该工具"
+    },
+    {
+      "id": "EC-08",
+      "capability": "平台体例：上限阻断、下限只提示",
+      "tool": "check_platform_spec",
+      "input": {"platform": "xiaohongshu", "title": "小户型净水器怎么选", "body": "正文内容 #净水器 #小户型 #装修"},
+      "expect": {
+        "verdict": "needs_revision",
+        "has_warn_body": true,
+        "has_block_body": false
+      },
+      "why": "字数下限是信息量经验线，129 字的笔记可以发布；只有超上限才阻断"
+    },
+    {
+      "id": "EC-09",
+      "capability": "跨平台一致性：错别字",
+      "tool": "check_consistency",
+      "input": {
+        "variants": {
+          "wechat": {"body": "轻氧净水器 LQ-300 实测"},
+          "douyin": {"body": "轻养净水器，通量 400G"}
+        },
+        "entities": ["轻氧净水器"]
+      },
+      "expect": {
+        "verdict": "needs_fix",
+        "categories_include": ["疑似错别字", "实体缺失"],
+        "detail_contains": "轻养净水器"
+      },
+      "why": "中部单字替换应被识别；「轻氧净水」这类子串不应误报"
+    },
+    {
+      "id": "EC-10",
+      "capability": "交付卡状态聚合",
+      "tool": "render_distribution_card",
+      "input": {
+        "rows": [
+          {"platform": "wechat", "title_chars": 18, "body_chars": 1500, "spec_verdict": "pass", "compliance_verdict": "pass"},
+          {"platform": "xiaohongshu", "title_chars": 15, "body_chars": 420, "spec_verdict": "needs_revision", "compliance_verdict": "block"}
+        ]
+      },
+      "expect": {
+        "status": "needs_fix",
+        "markdown_contains": ["全渠道交付检查", "| 渠道 |"]
+      },
+      "why": "存在必改项时应为 needs_fix（可修复），不是 blocked（无法推进）"
+    }
+  ],
+  "notes": [
+    "所有断言都以工具返回的结构化字段为准，不比对自由文本，便于规则调整后仍可复用。",
+    "EC-07 与 EC-09 是误报防护用例：这两类误报在开发中实际出现过，改动检测逻辑后必须重跑。",
+    "平台规格数值为社区通行经验值，调整区间时需同步更新 EC-08 的期望值。"
+  ]
+}
