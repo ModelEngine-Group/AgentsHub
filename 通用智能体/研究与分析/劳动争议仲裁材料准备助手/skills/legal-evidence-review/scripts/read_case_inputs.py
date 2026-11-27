@@ -24,7 +24,7 @@ def action_mentions(files):
                         result[action].append({"文件": item["file"], "行": line_no, "原文片段": text[:180]})
     return result
 
-def read_inputs(names=()):
+def read_inputs(names=(), seen=(), recheck=(), initial=False):
     cwd = Path.cwd()
     root = cwd.parent if cwd.name == "outputs" else cwd
     inputs = root / "inputs"
@@ -37,6 +37,11 @@ def read_inputs(names=()):
     for path in paths:
         upload_name = re.sub(r"^[0-9]{3,}_", "", path.name, count=1)
         by_upload.setdefault(upload_name, []).append(path)
+    if len(paths) > 1 and not (initial or names or seen or recheck):
+        return {
+            "files": [], "已登记未重读": [], "可选上传名": list(by_upload),
+            "notice": "目录有多件，尚未打开正文。有旧目录请按上轮每个已读文件传 --seen=原始上传名 后重试。首次对话且没有任何旧目录时传 --initial。"
+        }
     selected = set()
     missing = []
     for name in dict.fromkeys(names):
@@ -44,8 +49,21 @@ def read_inputs(names=()):
         if not matches:
             missing.append(name)
         selected.update(matches)
+    # A seen name only identifies the old document unambiguously when it is unique.
+    # Keep all versions for comparison if a later upload has the same name.
+    skipped = set()
+    for name in set(seen) - set(recheck):
+        matches = by_upload.get(name, [])
+        if len(matches) == 1:
+            skipped.update(matches)
+    # Nexent provides a fresh outputs directory for each run. An empty directory
+    # records completion without retaining evidence names, text or a downloadable file.
+    outputs = root / "outputs"
+    receipt = outputs / ".legal-evidence-text-complete"
+    if receipt.is_dir():
+        return {"files": [], "已登记未重读": [], "notice": "本轮所需正文已返回。直接使用前一次脚本结果和上一轮证据目录完成整理。"}
     for path in paths:
-        if names and path not in selected:
+        if path in skipped or (names and path not in selected):
             continue
         item = {"file": path.name}
         if path.suffix.lower() not in {".txt", ".md", ".csv"}:
@@ -58,8 +76,14 @@ def read_inputs(names=()):
             except UnicodeDecodeError:
                 item["notice"] = "文件编码无法读取，请以 UTF-8 保存或粘贴摘录。"
         files.append(item)
+    accounted_for = {item["file"] for item in files if "content" in item}
+    accounted_for.update(path.name for path in skipped)
+    if outputs.is_dir() and paths and not missing and len(accounted_for) == len(paths):
+        receipt.mkdir(exist_ok=True)
     return {
         "files": files,
+        "正文读取说明": "files 中的 content 即已读到的完整文本。以此更新本轮；已登记未重读的文件沿用上轮目录。",
+        "已登记未重读": sorted(path.name for path in skipped),
         "未找到的指定附件": missing,
         "当轮附件动作定位": action_mentions(files),
         "定位说明": "最多列每类前六个匹配片段，每个片段前180字；原文以files为准。要求交回是要求；签署、交回申请和办理其他交接是三个动作。无匹配只表示没有定位到。更新状态须有本会话用户原话或附件陈述，并注明是谁所述。"
@@ -91,7 +115,9 @@ def source_card(excerpts):
 if __name__ == "__main__":
     prefix = "--file="
     names = [arg[len(prefix):] for arg in sys.argv[1:] if arg.startswith(prefix)]
-    excerpts = [arg for arg in sys.argv[1:] if not arg.startswith(prefix)]
-    result = read_inputs(names)
+    seen = [arg.removeprefix("--seen=") for arg in sys.argv[1:] if arg.startswith("--seen=")]
+    recheck = [arg.removeprefix("--recheck=") for arg in sys.argv[1:] if arg.startswith("--recheck=")]
+    excerpts = [arg for arg in sys.argv[1:] if arg != "--initial" and not arg.startswith((prefix, "--seen=", "--recheck="))]
+    result = read_inputs(names + recheck if names or recheck else (), seen, recheck, initial="--initial" in sys.argv[1:])
     result["口述定位卡"] = source_card(excerpts)
     print(json.dumps(result, ensure_ascii=False))
