@@ -24,15 +24,28 @@ def action_mentions(files):
                         result[action].append({"文件": item["file"], "行": line_no, "原文片段": text[:180]})
     return result
 
-def read_inputs():
+def read_inputs(names=()):
     cwd = Path.cwd()
     root = cwd.parent if cwd.name == "outputs" else cwd
     inputs = root / "inputs"
     if not inputs.is_dir():
         return {"files": [], "notice": "本轮未找到输入目录，请提供附件或粘贴摘录。"}
     files = []
-    for path in sorted(inputs.iterdir(), key=lambda p: p.name):
-        if path.is_symlink() or not path.is_file():
+    paths = [path for path in sorted(inputs.iterdir()) if not path.is_symlink() and path.is_file()]
+    # Nexent stages attachments as inputs/{index:03d}_{filename}.
+    by_upload = {}
+    for path in paths:
+        upload_name = re.sub(r"^[0-9]{3,}_", "", path.name, count=1)
+        by_upload.setdefault(upload_name, []).append(path)
+    selected = set()
+    missing = []
+    for name in dict.fromkeys(names):
+        matches = by_upload.get(name) or [path for path in paths if path.name == name]
+        if not matches:
+            missing.append(name)
+        selected.update(matches)
+    for path in paths:
+        if names and path not in selected:
             continue
         item = {"file": path.name}
         if path.suffix.lower() not in {".txt", ".md", ".csv"}:
@@ -47,6 +60,7 @@ def read_inputs():
         files.append(item)
     return {
         "files": files,
+        "未找到的指定附件": missing,
         "当轮附件动作定位": action_mentions(files),
         "定位说明": "最多列每类前六个匹配片段，每个片段前180字；原文以files为准。要求交回是要求；签署、交回申请和办理其他交接是三个动作。无匹配只表示没有定位到。更新状态须有本会话用户原话或附件陈述，并注明是谁所述。"
     }
@@ -75,6 +89,9 @@ def source_card(excerpts):
     }
 
 if __name__ == "__main__":
-    result = read_inputs()
-    result["口述定位卡"] = source_card(sys.argv[1:])
+    prefix = "--file="
+    names = [arg[len(prefix):] for arg in sys.argv[1:] if arg.startswith(prefix)]
+    excerpts = [arg for arg in sys.argv[1:] if not arg.startswith(prefix)]
+    result = read_inputs(names)
+    result["口述定位卡"] = source_card(excerpts)
     print(json.dumps(result, ensure_ascii=False))
