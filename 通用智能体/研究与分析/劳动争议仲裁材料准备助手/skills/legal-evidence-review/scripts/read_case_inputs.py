@@ -1,0 +1,80 @@
+"""Read UTF-8 evidence from this turn's Nexent inputs without creating artifacts."""
+import json
+import re
+import sys
+from pathlib import Path
+
+# These are locations for human review, never findings about what happened.
+ACTION_WORDS = {
+    "签署": re.compile(r"签署|签字|签名|签章|签过|签了|签表|未签|没[有]?签"),
+    "交回文件": re.compile(r"交回|交还|退回|寄回|回传|回寄|交表|提交.{0,10}(申请|表格)"),
+    "联系或办理交接": re.compile(r"联系|交接|交给|办理离职"),
+}
+
+def action_mentions(files):
+    result = {action: [] for action in ACTION_WORDS}
+    for item in files:
+        for line_no, line in enumerate(item.get("content", "").splitlines(), 1):
+            for clause in re.split(r"[。！？；]", line):
+                text = clause.strip()
+                if not text:
+                    continue
+                for action, pattern in ACTION_WORDS.items():
+                    if pattern.search(text) and len(result[action]) < 6:
+                        result[action].append({"文件": item["file"], "行": line_no, "原文片段": text[:180]})
+    return result
+
+def read_inputs():
+    cwd = Path.cwd()
+    root = cwd.parent if cwd.name == "outputs" else cwd
+    inputs = root / "inputs"
+    if not inputs.is_dir():
+        return {"files": [], "notice": "本轮未找到输入目录，请提供附件或粘贴摘录。"}
+    files = []
+    for path in sorted(inputs.iterdir(), key=lambda p: p.name):
+        if path.is_symlink() or not path.is_file():
+            continue
+        item = {"file": path.name}
+        if path.suffix.lower() not in {".txt", ".md", ".csv"}:
+            item["notice"] = "此读取器仅处理文本，请提供可读的文字摘录。"
+        elif path.stat().st_size > 65536:
+            item["notice"] = "超过单文件 64 KiB，请按材料拆分或选取相关段落。"
+        else:
+            try:
+                item["content"] = path.read_text(encoding="utf-8-sig")
+            except UnicodeDecodeError:
+                item["notice"] = "文件编码无法读取，请以 UTF-8 保存或粘贴摘录。"
+        files.append(item)
+    return {
+        "files": files,
+        "当轮附件动作定位": action_mentions(files),
+        "定位说明": "最多列每类前六个匹配片段，每个片段前180字；原文以files为准。要求交回是要求；签署、交回申请和办理其他交接是三个动作。无匹配只表示没有定位到。更新状态须有本会话用户原话或附件陈述，并注明是谁所述。"
+    }
+
+
+def source_card(excerpts):
+    # Arguments are model-transcribed pointers, not authenticated user messages.
+    # Keep them as quotations; a topic, instruction or question never changes a status.
+    limit = 450
+    quotes = [item[:limit] for item in excerpts[:5] if item.strip()]
+    actions = ("签署离职申请", "交回离职申请")
+    mentions = {action: [] for action in actions}
+    for quote in quotes:
+        for sentence in re.findall(r"[^。；！？!?\n]+[！？?]?", quote):
+            sentence = sentence.strip()
+            if not sentence or any(cue in sentence for cue in ("？", "?", "吗", "是否", "能否", "能写", "可不可以", "能不能", "请", "要求", "告知", "她说", "他说", "公司说", "HR说", "模板上写")):
+                continue
+            # Only index a first-person statement. Even a match must be checked against the original.
+            for action, pat in zip(actions, (r"我(?:当时|本人|并|也|已经|还|没有|没|未|已|从未|并未|亲自|自己|确实|曾经|曾){0,6}签", r"我(?:当时|本人|并|也|已经|还|没有|没|未|已|从未|并未|亲自|自己|确实|曾经|曾){0,6}(?:交回|寄回|交还|回传)")):
+                if re.search(pat, sentence):
+                    mentions[action].append(sentence)
+    return {
+        "供逐字回查的用户消息摘句": quotes,
+        "第一人称动作候选原句": mentions,
+        "说明": "摘句由助手从本对话抄入，须对照原消息；不是新增证据。动作候选只定位原话，不识别法律效果。交回缺直接来源时固定用：交回情况待本人说明。待补问题直接问：这份申请后来怎么处理？不要假设答案。"
+    }
+
+if __name__ == "__main__":
+    result = read_inputs()
+    result["口述定位卡"] = source_card(sys.argv[1:])
+    print(json.dumps(result, ensure_ascii=False))
