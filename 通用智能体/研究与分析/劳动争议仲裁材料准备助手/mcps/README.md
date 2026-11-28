@@ -58,6 +58,8 @@ docker compose restart statutes
 docker compose exec statutes /opt/backend/.venv/bin/python /app/check_quotes.py --url http://127.0.0.1:8091/mcp --form-url http://127.0.0.1:8091/quote
 ```
 
+在本目录运行 `python -m unittest -v test_retrieval_plan` 可独立检查“根据”“依据”“适用”后直接接法名和条号的三种写法。该测试使用 Python 标准库，可在启动 MCP 前运行。
+
 ## 语料
 
 `articles.json` 包含原六部规范及两部劳动争议司法解释。`collect.py` 用于采集前六部，`collect_judicial.py` 用于核对两部司法解释，更新法条应先在独立目录生成候选快照。解释（一）第三十二条原第一款的废止日期为 2025-09-01，现行检索正文保留原第二款并附注依据。[最高法公布的解释（二）](https://www.court.gov.cn/fabu/xiangqing/472691.html)
