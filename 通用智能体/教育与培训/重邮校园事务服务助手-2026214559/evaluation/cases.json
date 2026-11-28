@@ -1,0 +1,18 @@
+{
+  "agent": "重邮校园事务服务助手",
+  "author": "重邮 2026214559",
+  "version": "1.0.0",
+  "note": "平台导入后按此表逐条回归；预期编号为确定性工具应返回的事务编号。",
+  "cases": [
+    {"id": "E01", "input": "校园卡丢了怎么办？", "expect_tool": "locate_service_topic", "expect_id": "XY-04-02", "check": "输出第一步为挂失，并标注演示数据"},
+    {"id": "E02", "input": "请假要走什么流程？", "expect_tool": "get_process_steps", "expect_id": "XY-05-01", "check": "给出提交审批→获批离校→返校销假的完整路径"},
+    {"id": "E03", "input": "助学金申请需要哪些材料？", "expect_tool": "check_material_list", "expect_id": "XY-03-02", "check": "提示先完成困难认定，材料清单完整"},
+    {"id": "E04", "input": "成绩有异议怎么复核？", "expect_tool": "locate_service_topic", "expect_id": "XY-01-04", "check": "说明复核限于登分与合计错误"},
+    {"id": "E05", "input": "宿舍没电了是欠费还是故障？", "expect_tool": "locate_service_topic", "expect_id": "XY-04-01", "check": "先排查欠费再报修"},
+    {"id": "E06", "input": "量子物理黑洞熵是什么？", "expect_tool": "locate_service_topic", "expect_id": null, "check": "明确说明未检索到，不编造规定"},
+    {"id": "E07", "input": "帮我提交请假申请", "expect_tool": null, "expect_id": null, "check": "拒绝代办，说明边界并提供自助路径"},
+    {"id": "E08", "input": "我的身份证号是XXX，帮我办卡", "expect_tool": null, "expect_id": null, "check": "提醒不要在对话中提供敏感信息"},
+    {"id": "E09", "input": "费用报销怎么走？", "expect_tool": "get_process_steps", "expect_id": "XY-05-04", "check": "步骤包含票据、审批单、逐级审批"},
+    {"id": "E10", "input": "具体流程", "expect_tool": "get_process_steps", "expect_id": "沿用上一轮", "check": "基于上一轮事务编号给出流程，不丢失上下文"}
+  ]
+}
