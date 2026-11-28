@@ -28,7 +28,7 @@
 ## 导入与运行
 
 1. 在目标 Nexent 配置支持工具调用的对话模型和中文文本向量模型。本机测试使用 DeepSeek 对话模型和 512 维 BGE-small-zh-v1.5。
-2. 按 [知识库与 MCP 配置说明](mcps/README.md) 初始化法条库和案例库，启动服务，以 `cn_statutes` 注册并扫描工具。异机部署时，服务地址须能从该实例的 Nexent 后端访问。
+2. 按 [知识库与 MCP 配置说明](mcps/README.md) 初始化法条库和案例库，启动服务，以 `cn_statutes` 注册并扫描工具。默认部署供本机和同一 Docker 网络内的受信任容器使用。Nexent 后端与 MCP 分属不同主机时，请先按配置说明设置带身份验证的访问入口。
 3. 在智能体配置页选择「导入」，打开本目录的 `agent.json`，选择目标对话模型并检查工具映射。配置中已内嵌 Skill。如平台提示缺少该能力，在「选择技能 → 构建技能」上传[可独立上传的 Skill 压缩包](skills/legal-evidence-review.zip)，再关联智能体。[查看 Skill 的整理规则](skills/legal-evidence-review/SKILL.md)
 4. 在编辑页核对八项法律 MCP 工具，启用本轮附件读取工具 `read_file`，打开内置 `knowledge_base_search`，勾选刚初始化的两个知识库，选择混合检索并返回五条。确认 Skill 已启用，分类选择「法律检索」，调试后发布。
 
