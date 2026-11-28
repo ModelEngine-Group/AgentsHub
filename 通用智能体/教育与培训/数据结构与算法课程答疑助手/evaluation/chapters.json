@@ -1,0 +1,19 @@
+{
+  "course": "数据结构与算法",
+  "knowledge_base_files": 9,
+  "chapters": 8,
+  "knowledge_points": 44,
+  "checks": [
+    {"id": "CHK-01", "query": "顺序表的插入和删除为什么要移动元素", "expected": "DS-C02-01", "note": "第2章 线性表"},
+    {"id": "CHK-02", "query": "单链表在 p 之后插入结点的指针顺序", "expected": "DS-C02-02", "note": "第2章 线性表"},
+    {"id": "CHK-03", "query": "循环队列队空队满判断条件", "expected": "DS-C03-03", "note": "第3章 栈与队列"},
+    {"id": "CHK-04", "query": "KMP 算法的 next 数组含义", "expected": "DS-C04-02", "note": "第4章 串、数组与矩阵压缩"},
+    {"id": "CHK-05", "query": "二叉树叶子结点与度为2的结点关系", "expected": "DS-C05-02", "note": "第5章 树与二叉树"},
+    {"id": "CHK-06", "query": "哈夫曼树的构造与带权路径长度", "expected": "DS-C05-05", "note": "第5章 树与二叉树"},
+    {"id": "CHK-07", "query": "Prim 与 Kruskal 最小生成树区别", "expected": "DS-C06-04", "note": "第6章 图"},
+    {"id": "CHK-08", "query": "Dijkstra 算法为什么不能处理负权边", "expected": "DS-C06-05", "note": "第6章 图"},
+    {"id": "CHK-09", "query": "散列表冲突的开放定址法和链地址法", "expected": "DS-C07-05", "note": "第7章 查找"},
+    {"id": "CHK-10", "query": "快速排序与归并排序的稳定性与空间复杂度", "expected": "DS-C08-04, DS-C08-06", "note": "第8章 排序"}
+  ],
+  "note": "检索评估需在导入知识库后由维护者按实际向量模型执行；本文件给出目标命中编号与示例查询。"
+}
