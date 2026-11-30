@@ -1,0 +1,34 @@
+name: nexent-legal-library
+
+x-nexent: &shared
+  image: ${NEXENT_IMAGE:-nexent/nexent:v2.8.5}
+  working_dir: /app
+  environment:
+    NEXENT_CONFIG_URL: ${NEXENT_CONFIG_URL:-http://nexent-config:5010}
+  networks: [nexent]
+
+services:
+  prepare:
+    <<: *shared
+    entrypoint: ["/opt/backend/.venv/bin/python", "/app/prepare_kb.py"]
+    volumes:
+      - ./:/app:ro
+      - ./.law-state:/state
+    profiles: ["setup"]
+  statutes:
+    <<: *shared
+    entrypoint: ["/opt/backend/.venv/bin/python", "/app/statutes.py"]
+    volumes:
+      - ./:/app:ro
+      - ./.law-state:/state:ro
+    ports:
+      - "127.0.0.1:8091:8091"
+    restart: unless-stopped
+    networks:
+      nexent:
+        aliases: [cn-statutes-library]
+
+networks:
+  nexent:
+    external: true
+    name: ${NEXENT_NETWORK:-nexent_network}
