@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>重邮校园事务服务助手 · 在线演示</title>
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">邮</div>
+      <div>
+        <h1>重邮校园事务服务助手</h1>
+        <p>校园办事引导 · Nexent 智能体在线演示</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge">Skill + MCP + 知识库</span>
+      <button id="clearBtn" class="ghost-btn" type="button">清空对话</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>能力概览</h2>
+        <div class="stat-grid">
+          <div class="stat"><strong id="statPoints">30</strong><span>事务点</span></div>
+          <div class="stat"><strong id="statProcesses">8</strong><span>办事流程</span></div>
+          <div class="stat"><strong>5</strong><span>MCP 工具</span></div>
+          <div class="stat"><strong>1</strong><span>服务技能</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>三要素分工</h2>
+        <ul class="stack-list">
+          <li><span class="tag tag-skill">Skill</span><div><b>campus-service-guide</b><small>识别事项 · 材料核对 · 边界声明</small></div></li>
+          <li><span class="tag tag-mcp">MCP</span><div><b>cqupt_campus_affairs</b><small>定位 / 部门 / 材料 / 流程 / 卡片</small></div></li>
+          <li><span class="tag tag-kb">知识库</span><div><b>cqupt-campus-affairs</b><small>5 章模拟手册 · 30 个事务点</small></div></li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>试试这些提问</h2>
+        <div id="quickQuestions" class="quick-list"></div>
+      </section>
+
+      <p class="disclaimer">演示站使用确定性规则模拟智能体行为；真实 Nexent 版本由大模型按同一套 Skill 流程调度工具。部门、地点、材料与流程均为模拟数据。</p>
+    </aside>
+
+    <section class="chat-panel">
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="message assistant">
+          <div class="avatar">助</div>
+          <div class="bubble welcome">
+            <p>你好，我是<b>重邮校园事务服务助手</b>。告诉我你要办什么事，我会给你第一步、材料清单和承办部门。</p>
+            <p class="muted">所有信息为演示数据，请以学校官方通知为准。</p>
+          </div>
+        </div>
+      </div>
+
+      <form id="chatForm" class="composer">
+        <input id="userInput" type="text" autocomplete="off" placeholder="例如：校园卡丢了怎么办？" aria-label="输入问题">
+        <button type="submit">发送</button>
+      </form>
+      <div id="suggestions" class="suggestions"></div>
+    </section>
+
+    <aside class="trace-panel">
+      <div class="trace-head">
+        <h2>工具调用轨迹</h2>
+        <span id="traceCount" class="count">0 次</span>
+      </div>
+      <div id="traceList" class="trace-list">
+        <p class="empty-trace">发送问题后，这里会显示事项定位、部门查询、材料核对和流程工具的实际调用结果。</p>
+      </div>
+    </aside>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="事务详情">
+    <div class="modal-card">
+      <button id="modalClose" class="ghost-btn modal-close" type="button">关闭</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
