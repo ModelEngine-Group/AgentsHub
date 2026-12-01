@@ -1,0 +1,31 @@
+{
+  "_comment": "Nexent MCP 服务接入配置示例 —— 仅占位符，不含任何真实密钥。实际值在平台侧填写。",
+  "mcp_service": {
+    "service_name": "python-course-kb",
+    "display_name": "Python 课程知识库",
+    "transport": "streamable_http",
+    "url": "http://host.docker.internal:8765/mcp",
+    "auth_type": "none",
+    "headers": {},
+    "enabled": true,
+    "timeout_seconds": 30
+  },
+  "skill": {
+    "package": "skills/python-course-tutor.zip",
+    "name": "python-course-tutor",
+    "bind_to_agent_via": "skill_names",
+    "note": "上传后在智能体 skill_names 中引用；平台实际字段名待平台侧核对。"
+  },
+  "knowledge_base": {
+    "source": "knowledge_base/",
+    "documents": 6,
+    "retrieval_channel": "mcp_service:python-course-kb / tool:search_course_kb",
+    "note": "若平台要求走内置知识库组件，需另行导入 6 篇文档，见 VALIDATION.md。"
+  },
+  "models": {
+    "main_model": "<MODEL_NAME>",
+    "temperature": 0.2,
+    "max_steps": 20,
+    "note": "复用现有 Nexent 部署上已配置的可用模型；具体型号由平台侧确认，不在此写入。"
+  }
+}

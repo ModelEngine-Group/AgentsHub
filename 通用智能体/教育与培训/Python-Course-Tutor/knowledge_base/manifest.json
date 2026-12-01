@@ -1,0 +1,81 @@
+{
+  "name": "python-course-kb",
+  "display_name": "Python 程序设计课程知识库",
+  "version": "1.0.0",
+  "language": "zh-CN",
+  "authorship": "original",
+  "license": "MIT",
+  "description": "面向 Python 程序设计入门课程的原创答疑知识库，6 篇文档，覆盖变量类型、条件循环、函数、列表字典、异常与文件、常见错误。",
+  "documents": [
+    {
+      "doc_id": "KB-01",
+      "file": "KB-01-variables-and-types.md",
+      "title": "变量、数据类型与类型转换",
+      "topic": "变量类型",
+      "keywords": ["变量", "数据类型", "int", "float", "str", "bool", "None", "类型转换", "input", "动态类型", "isinstance", "浮点数精度"],
+      "references": [
+        "https://docs.python.org/3/tutorial/introduction.html",
+        "https://docs.python.org/3/library/functions.html",
+        "https://docs.python.org/3/reference/datamodel.html"
+      ]
+    },
+    {
+      "doc_id": "KB-02",
+      "file": "KB-02-conditionals-and-loops.md",
+      "title": "条件判断与循环",
+      "topic": "条件循环",
+      "keywords": ["if", "elif", "else", "条件判断", "真值", "for", "while", "range", "break", "continue", "enumerate", "缩进", "左闭右开"],
+      "references": [
+        "https://docs.python.org/3/tutorial/controlflow.html",
+        "https://docs.python.org/3/library/stdtypes.html"
+      ]
+    },
+    {
+      "doc_id": "KB-03",
+      "file": "KB-03-functions-and-scope.md",
+      "title": "函数、参数与作用域",
+      "topic": "函数",
+      "keywords": ["函数", "def", "return", "参数", "默认参数", "关键字参数", "args", "kwargs", "作用域", "global", "nonlocal", "LEGB", "可变默认参数", "元组解包"],
+      "references": [
+        "https://docs.python.org/3/tutorial/controlflow.html",
+        "https://docs.python.org/3/faq/programming.html",
+        "https://docs.python.org/3/reference/executionmodel.html"
+      ]
+    },
+    {
+      "doc_id": "KB-04",
+      "file": "KB-04-lists-and-dicts.md",
+      "title": "列表、元组与字典",
+      "topic": "列表字典",
+      "keywords": ["列表", "list", "元组", "tuple", "字典", "dict", "切片", "索引", "append", "sort", "sorted", "get", "浅拷贝", "列表推导式", "可哈希"],
+      "references": [
+        "https://docs.python.org/3/tutorial/datastructures.html",
+        "https://docs.python.org/3/library/copy.html"
+      ]
+    },
+    {
+      "doc_id": "KB-05",
+      "file": "KB-05-exceptions-and-files.md",
+      "title": "异常处理与文件读写",
+      "topic": "异常与文件",
+      "keywords": ["异常", "try", "except", "finally", "raise", "ValueError", "TypeError", "文件", "open", "with", "encoding", "读写模式", "UnicodeDecodeError"],
+      "references": [
+        "https://docs.python.org/3/tutorial/errors.html",
+        "https://docs.python.org/3/tutorial/inputoutput.html",
+        "https://docs.python.org/3/library/exceptions.html"
+      ]
+    },
+    {
+      "doc_id": "KB-06",
+      "file": "KB-06-common-errors.md",
+      "title": "常见错误速查与调试方法",
+      "topic": "常见错误",
+      "keywords": ["报错", "调试", "SyntaxError", "IndentationError", "NameError", "TypeError", "IndexError", "KeyError", "UnboundLocalError", "traceback", "print", "repr", "逻辑错误"],
+      "references": [
+        "https://docs.python.org/3/library/exceptions.html",
+        "https://docs.python.org/3/faq/programming.html",
+        "https://peps.python.org/pep-0008/"
+      ]
+    }
+  ]
+}
