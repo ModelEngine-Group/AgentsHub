@@ -1,0 +1,13 @@
+{
+  "note": "知识库检索抽查样例。expected_id 为应命中的讲义条目编号，导入后按实际向量模型复测并记录 top1_id。",
+  "cases": [
+    {"query": "时间复杂度 对数阶 O(log n) 怎么算", "expected_id": "DS-C01-04"},
+    {"query": "带头结点单链表的好处", "expected_id": "DS-C02-03"},
+    {"query": "栈在括号匹配和表达式求值中的应用", "expected_id": "DS-C03-02"},
+    {"query": "二维数组按行优先存储地址计算", "expected_id": "DS-C04-03"},
+    {"query": "二叉树中序遍历序列能确定什么", "expected_id": "DS-C05-03"},
+    {"query": "图的邻接矩阵和邻接表分别适合什么图", "expected_id": "DS-C06-02"},
+    {"query": "二叉排序树的查找和插入规则", "expected_id": "DS-C07-02"},
+    {"query": "堆排序建堆从哪个结点开始", "expected_id": "DS-C08-05"}
+  ]
+}
