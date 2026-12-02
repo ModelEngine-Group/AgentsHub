@@ -98,5 +98,5 @@
   ],
   "total_documents": 10,
   "total_bytes": 1229402,
-  "coverage_note": "只收录与 STM32 固件开发直接相关的 10 章（定时器、时钟、GPIO、系统配置、中断、DMA、Flash、Cortex-M7 外设）。其余 53 章 RM0433 与 4 章 PM0253 未随仓库提交，补齐方法见 knowledge/README.md。"
+  "coverage_note": "仓库只带 index.md 与 manifest.json，正文不随仓库（10 章约 1.2MB / 24000 行，会超出 PR 评审范围）。documents 是推荐优先切分的章节清单，按 knowledge/README.md 自行切分后放入 knowledge/processed/。"
 }

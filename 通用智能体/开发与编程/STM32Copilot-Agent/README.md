@@ -121,7 +121,7 @@ python -m venv .venv
 
 1. **平台 `history` 字段**：调用 `/api/agent/run` 时不带 `history` 会 500，脚本调用需传 `"history": []`（平台前端会传）。
 2. **工程路径**：MCP 工具在宿主机执行，子智能体必须原样传 Windows 绝对路径，不能改写成容器内 `/mnt/nexent/...`。
-3. **知识库范围**：`knowledge/processed/` 带 10 个核心章节（约 1.2 MB），覆盖 TIM1/TIM8、RCC、GPIO、SYSCFG、NVIC、EXTI、DMA、DMAMUX、FLASH 与 Cortex-M7 外设；其余章节需自行切分，方法见 `knowledge/README.md`。未收录的章节按 L2/L3 降级。
+3. **知识库范围**：仓库只带 `index.md`（全量章节索引）与 `manifest.json`（推荐章节清单），正文按 `knowledge/README.md` 自行切分；未收录时 `search_official_docs` 按 L2/L3 降级。
 4. **真实构建**：`run_keil_build` 需要本机 Keil UV4 与许可证，验收中的构建日志用例是静态日志解析，不是真实编译。
 
 ## 目录
@@ -134,5 +134,5 @@ LICENSE                 MIT
 config/.env.example     环境变量模板
 mcps/stm32copilot/      19 工具实现 + Streamable HTTP 适配层 + 冒烟测试
 eval/                   样例工程、验收脚本、验收表、能力矩阵、验收报告
-knowledge/              10 个核心章节 + 索引 + 清单 + 切分说明
+knowledge/              章节索引 + 推荐清单 + 切分说明（正文不随仓库）
 ```
