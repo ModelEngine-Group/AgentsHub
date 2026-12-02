@@ -1,0 +1,8 @@
+# 运行期依赖
+#
+# 工具层本身只依赖 PyYAML（读取 .stm32_copilot.yaml），其余为标准库；
+# mcp / uvicorn / starlette 仅 HTTP 适配层使用。
+mcp==2.3.0
+uvicorn>=0.30
+starlette>=0.37
+PyYAML>=6.0
