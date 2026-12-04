@@ -1,0 +1,23 @@
+[
+  {
+    "id": "a",
+    "date": "2026-11-16",
+    "status": "completed"
+  },
+  {
+    "id": "b",
+    "date": "2026-11-17",
+    "status": "missed",
+    "reason": "time"
+  },
+  {
+    "id": "c",
+    "date": "2026-11-18",
+    "status": "unknown"
+  },
+  {
+    "id": "d",
+    "date": "2026-11-18",
+    "status": "planned_rest"
+  }
+]
