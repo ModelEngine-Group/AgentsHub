@@ -1,0 +1,4 @@
+# MCP 服务依赖。
+# 必须锁 <2：mcp 2.x 把 FastMCP 更名为 MCPServer 且参数有变，本服务按 1.x 的 API 编写。
+# content_engine/ 本身零依赖，只有服务外壳需要 mcp。
+mcp>=1.2.0,<2
