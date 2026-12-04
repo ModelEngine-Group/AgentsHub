@@ -1,0 +1,37 @@
+{
+  "mode": "fixture",
+  "window": {
+    "start": "2026-11-20T08:00:00+08:00",
+    "end": "2026-11-20T11:00:00+08:00"
+  },
+  "thresholds": {
+    "temperature_min_c": 10,
+    "temperature_max_c": 28,
+    "rain_probability_max_percent": 30,
+    "wind_max_kmh": 20,
+    "us_aqi_max": 100
+  },
+  "forecast": [
+    {
+      "start": "2026-11-20T08:00:00+08:00",
+      "temperature_c": 18,
+      "rain_probability_percent": 10,
+      "wind_kmh": 8,
+      "us_aqi": 60
+    },
+    {
+      "start": "2026-11-20T09:00:00+08:00",
+      "temperature_c": 19,
+      "rain_probability_percent": 10,
+      "wind_kmh": 8,
+      "us_aqi": 65
+    },
+    {
+      "start": "2026-11-20T10:00:00+08:00",
+      "temperature_c": 20,
+      "rain_probability_percent": 90,
+      "wind_kmh": 8,
+      "us_aqi": 60
+    }
+  ]
+}
