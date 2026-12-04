@@ -1,0 +1,32 @@
+schema_version: "1.0"
+project:
+  name: "demo"
+  root_dir: "<FIXTURE_PROJECT_ABS_PATH>"   # 使用前改成 fixture_project 在本机的绝对路径
+  adapter: "keil_stm32"
+  uvprojx_path: "MDK-ARM/demo.uvprojx"
+  active_target: "demo"
+  library_type: "HAL"
+  ioc_path: ""
+  chip_model: "STM32H743VITx"
+  svd_path: "<KEIL_PACK_SVD_PATH>"         # 如 <Keil>/Packs/Keil/STM32H7xx_DFP/4.1.3/CMSIS/SVD/STM32H743.svd
+
+write_policy:
+  writable_dirs:
+    - "Peripheral"
+  guarded_user_code_dirs:
+    - "Core"
+  readonly_blacklist:
+    - "Drivers"
+    - "MDK-ARM"
+  readonly_extensions:
+    - ".ioc"
+    - ".uvprojx"
+    - ".uvoptx"
+    - ".uvguix"
+
+knowledge_index:
+  local_docs_dir: "knowledge/processed"
+  official_portal_urls:
+    st_stm32h743: "https://www.st.com/en/microcontrollers-microprocessors/stm32h743.html"
+    arm_cm7: "https://developer.arm.com/documentation/dui0646/latest/"
+    keil_mdk: "https://www.keil.com/support/man/docs/"

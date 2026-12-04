@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-12-02",
+  "sources": [
+    {
+      "doc": "RM0433",
+      "title": "STM32H7 reference manual",
+      "revision": "Rev 9",
+      "pages": 3329
+    },
+    {
+      "doc": "PM0253",
+      "title": "Cortex-M7 programming manual",
+      "revision": "Rev 6",
+      "pages": 254
+    }
+  ],
+  "documents": [
+    {
+      "file": "RM0433_04_FLASH.md",
+      "doc": "RM0433",
+      "chapter": "04",
+      "title": "Embedded flash memory (FLASH)",
+      "pages": "148-245",
+      "bytes": 226577
+    },
+    {
+      "file": "RM0433_08_RCC.md",
+      "doc": "RM0433",
+      "chapter": "08",
+      "title": "Reset and clock control (RCC)",
+      "pages": "326-505",
+      "bytes": 333254
+    },
+    {
+      "file": "RM0433_11_GPIO.md",
+      "doc": "RM0433",
+      "chapter": "11",
+      "title": "General-purpose I/Os (GPIO)",
+      "pages": "531-548",
+      "bytes": 40454
+    },
+    {
+      "file": "RM0433_12_SYSCFG.md",
+      "doc": "RM0433",
+      "chapter": "12",
+      "title": "System configuration controller (SYSCFG)",
+      "pages": "549-575",
+      "bytes": 52872
+    },
+    {
+      "file": "RM0433_15_DMA.md",
+      "doc": "RM0433",
+      "chapter": "15",
+      "title": "Direct memory access controller (DMA)",
+      "pages": "638-671",
+      "bytes": 86798
+    },
+    {
+      "file": "RM0433_17_DMAMUX.md",
+      "doc": "RM0433",
+      "chapter": "17",
+      "title": "DMA request multiplexer (DMAMUX)",
+      "pages": "695-717",
+      "bytes": 52879
+    },
+    {
+      "file": "RM0433_19_NVIC.md",
+      "doc": "RM0433",
+      "chapter": "19",
+      "title": "Nested vectored interrupt controller (NVIC)",
+      "pages": "752-760",
+      "bytes": 18144
+    },
+    {
+      "file": "RM0433_20_EXTI.md",
+      "doc": "RM0433",
+      "chapter": "20",
+      "title": "Extended interrupt and event controller (EXTI)",
+      "pages": "761-792",
+      "bytes": 75143
+    },
+    {
+      "file": "RM0433_38_TIM1_TIM8.md",
+      "doc": "RM0433",
+      "chapter": "38",
+      "title": "Advanced-control timers (TIM1/TIM8)",
+      "pages": "1529-1632",
+      "bytes": 210171
+    },
+    {
+      "file": "PM0253_04_Cortex-M7_peripherals.md",
+      "doc": "PM0253",
+      "chapter": "04",
+      "title": "Cortex-M7 peripherals",
+      "pages": "183-252",
+      "bytes": 123110
+    }
+  ],
+  "total_documents": 10,
+  "total_bytes": 1229402,
+  "coverage_note": "仓库只带 index.md 与 manifest.json，正文不随仓库（10 章约 1.2MB / 24000 行，会超出 PR 评审范围）。documents 是推荐优先切分的章节清单，按 knowledge/README.md 自行切分后放入 knowledge/processed/。"
+}
