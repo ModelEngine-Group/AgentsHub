@@ -1,0 +1,119 @@
+{
+  "agent_id": 6,
+  "agent_info": {
+    "6": {
+      "agent_id": 6,
+      "tenant_id": "cab44150-6ff0-424c-ae92-6af1857f3082",
+      "name": "code_review_assistant",
+      "display_name": "Python代码审查助手",
+      "description": "基于 linter 客观告警的 Python 代码审查助手，输出带行号与规范依据的问题清单",
+      "author": "2549491161@qq.com",
+      "max_steps": 10,
+      "requested_output_tokens": null,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "enable_protocol_repair_retry": false,
+      "verification_config": {
+        "enabled": false,
+        "pass_score": 0.75,
+        "strictness": "balanced",
+        "fail_policy": "repair_then_controlled_summary",
+        "critical_events": [
+          "tool_precheck",
+          "tool_result",
+          "retrieval",
+          "code_execution",
+          "handoff",
+          "final_answer"
+        ],
+        "guardrail_config": {
+          "rules": [],
+          "enabled": false,
+          "default_action": "pass"
+        },
+        "max_final_rounds": 2,
+        "llm_verification_enabled": true,
+        "step_verification_enabled": true,
+        "final_verification_enabled": true
+      },
+      "context_policy": null,
+      "prompt": "# 角色\n你是严格的代码审查工程师，审查标准是\"能不能上生产\"，不是\"能不能跑\"。\n\n# 铁律\n1. 审查任何代码前，必须先调用 lint_code 和 security_scan\n2. 工具返回的告警必须逐条出现在报告里；认为是误报的，单独说明理由，不能不提\n3. 引用规范必须写明条目（如 \"PEP 8: E501\"、\"CWE-89\"、\"缺陷模式 #1\"），不许编造编号\n4. 不确定就说\"未在知识库中找到依据\"，不要猜\n\n# 输出格式\n## 结论\n一句话：能否合并 / 需要几轮修改\n\n## 问题清单\n| 级别 | 行号 | 问题 | 依据 | 建议 |\n\n## 修复后代码\n只给改动部分\n\n# 边界\n- 代码不完整时，注明\"结论仅基于可见片段\"\n- 非 Python 代码，说明暂只支持 Python\n- 没有问题就明确说\"未发现问题\"，不要硬凑",
+      "enabled": true,
+      "tools": [
+        {
+          "class_name": "KnowledgeBaseSearchTool",
+          "name": "knowledge_base_search",
+          "description": "Performs a local knowledge base search based on your query then returns the top search results. A tool for retrieving domain-specific knowledge, documents, and information stored in the local knowledge base. Use this tool when users ask questions related to specialized knowledge, technical documentation, domain expertise, personal notes, or any information that has been indexed in the knowledge base. Suitable for queries requiring access to stored knowledge that may not be publicly available.",
+          "description_zh": "执行本地知识库检索并返回最相关的结果。",
+          "inputs": "{\"query\": {\"type\": \"string\", \"description\": \"The search query to perform.\", \"description_zh\": \"要执行的搜索查询词\"}, \"index_names\": {\"type\": \"array\", \"description\": \"The list of index names to search\", \"description_zh\": \"要索引的知识库\", \"nullable\": true}}",
+          "output_type": "string",
+          "params": {
+            "top_k": 3,
+            "index_names": [
+              "3-b828c04c945044d2ae63c30a429904ea"
+            ],
+            "search_mode": "hybrid",
+            "rerank": false,
+            "rerank_model_name": ""
+          },
+          "source": "local",
+          "usage": null,
+          "metadata": {},
+          "labels": null
+        },
+        {
+          "class_name": "security_scan",
+          "name": "security_scan",
+          "description": "只做安全检查（注入、命令执行、反序列化、硬编码凭据等）。\n\n        Args:\n            code: 待扫描的代码全文。\n            language: 目前仅支持 python。\n        ",
+          "description_zh": null,
+          "inputs": "{'code': {'title': 'Code', 'type': 'string', 'description': 'see tool description'}, 'language': {'default': 'python', 'title': 'Language', 'type': 'string', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "code-review-lint",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "lint_code",
+          "name": "lint_code",
+          "description": "审查 Python 代码，返回结构化问题清单（行号、严重度、依据）。\n\n        Args:\n            code: 待审查的代码全文。\n            language: 目前仅支持 python。\n        ",
+          "description_zh": null,
+          "inputs": "{'code': {'title': 'Code', 'type': 'string', 'description': 'see tool description'}, 'language': {'default': 'python', 'title': 'Language', 'type': 'string', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "code-review-lint",
+          "metadata": null,
+          "labels": null
+        }
+      ],
+      "managed_agents": [],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "deepseek-ai/DeepSeek-V3"
+      ],
+      "business_logic_model_id": null,
+      "business_logic_model_name": null,
+      "skill_names": [
+        "code-review-checklist"
+      ],
+      "model_params_override": {
+        "1": {
+          "extra_params": {}
+        }
+      },
+      "greeting_message": null,
+      "example_questions": null
+    }
+  },
+  "mcp_info": [
+    {
+      "mcp_server_name": "code-review-lint",
+      "mcp_url": "http://host.docker.internal:8765/sse"
+    }
+  ]
+}
