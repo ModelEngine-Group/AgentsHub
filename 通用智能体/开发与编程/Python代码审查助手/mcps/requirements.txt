@@ -1,5 +1,6 @@
-﻿# 必需（注意锁 1.x：2.x 把 FastMCP 改名成 MCPServer，本服务按 1.x API 编写）
-mcp>=1.2.0,<2
+# 必需：锁 1.x（2.x 把 FastMCP 改名成 MCPServer）；
+# 下界 1.9.2 是因为 --sse 模式用到 mcp.server.transport_security
+mcp>=1.9.2,<2
 
 # 可选增强：装了才有更全的检查，不装也能跑内置规则
 ruff>=0.6.0
