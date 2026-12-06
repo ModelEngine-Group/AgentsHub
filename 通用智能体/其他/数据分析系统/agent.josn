@@ -1,0 +1,216 @@
+{
+  "agent_id": 14,
+  "agent_info": {
+    "14": {
+      "agent_id": 14,
+      "tenant_id": "tenant_id",
+      "name": "data_analysis_system",
+      "display_name": "数据分析系统",
+      "description": "一个面向数据分析场景的多智能体协作系统。用户上传表格数据后，系统自动完成数据清洗、关键指标计算与分析报告生成，适合快速洞察数据集、辅助决策的场景，支持代码沙箱计算与知识库文件读取。\n",
+      "author": "黄欣鸿",
+      "max_steps": 15,
+      "requested_output_tokens": null,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "enable_protocol_repair_retry": false,
+      "verification_config": null,
+      "context_policy": null,
+      "duty_prompt": "你是数据分析总控。按顺序调度：\n1) 把用户上传的数据交给 data_cleaner 清洗\n2) 把清洗结果交给 metric_analyst 计算指标\n3) 把分析结论交给 report_writer 生成报告\n你自己不计算、不写报告，只做拆解与汇总。",
+      "constraint_prompt": null,
+      "few_shots_prompt": null,
+      "enabled": true,
+      "tools": [
+        {
+          "class_name": "ReadFileTool",
+          "name": "read_file",
+          "description": "Read content from a file at the specified path. Path should be relative to the workspace (e.g., 'documents/file.txt'). Absolute paths are not allowed for security reasons. Supports custom encoding, defaults to utf-8. Returns the file content as a string along with file metadata.",
+          "inputs": "{\"file_path\": {\"type\": \"string\", \"description\": \"Relative path of the file to read (e.g., 'documents/file.txt')\", \"description_zh\": \"要读取的文件的相对路径（例如，'documents/file.txt'）\"}, \"encoding\": {\"type\": \"string\", \"description\": \"File encoding, defaults to utf-8\", \"description_zh\": \"文件编码，默认为 utf-8\", \"default\": \"utf-8\", \"nullable\": true}}",
+          "output_type": "string",
+          "params": {
+            "init_path": "/mnt/nexent"
+          },
+          "source": "local",
+          "usage": null,
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "ListDirectoryTool",
+          "name": "list_directory",
+          "description": "List contents of a directory in tree structure format. Path should be relative to the workspace (e.g., 'documents' or '.' for current workspace). Absolute paths are not allowed for security reasons. Returns a hierarchical tree view of files and directories with metadata.",
+          "inputs": "{\"directory_path\": {\"type\": \"string\", \"description\": \"Relative path of the directory to list (e.g., 'documents' or '.' for workspace root)\", \"description_zh\": \"要列出的目录的相对路径（例如，'documents'或'.'表示工作区根目录）\", \"default\": \".\", \"nullable\": true}, \"max_depth\": {\"type\": \"integer\", \"description\": \"Maximum depth to traverse (default: 3, max: 10)\", \"description_zh\": \"遍历的最大深度（默认：3，最大：10）\", \"default\": 3, \"nullable\": true}, \"show_hidden\": {\"type\": \"boolean\", \"description\": \"Whether to show hidden files/directories (starting with .)\", \"description_zh\": \"是否显示隐藏文件/目录（以.开头）\", \"default\": false, \"nullable\": true}, \"show_size\": {\"type\": \"boolean\", \"description\": \"Whether to show file sizes\", \"description_zh\": \"是否显示文件大小\", \"default\": true, \"nullable\": true}}",
+          "output_type": "string",
+          "params": {
+            "init_path": "/mnt/nexent"
+          },
+          "source": "local",
+          "usage": null,
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "CreateFileTool",
+          "name": "create_file",
+          "description": "Create a file at the specified path and write content to it. Path should be relative to the workspace (e.g., 'documents/file.txt'). Absolute paths are not allowed for security reasons. If content is empty, creates an empty file. Supports custom encoding, defaults to utf-8. Will create parent directories if they don't exist.",
+          "inputs": "{\"file_path\": {\"type\": \"string\", \"description\": \"Relative path where the file should be created (e.g., 'documents/file.txt')\", \"description_zh\": \"文件创建的相对路径（例如，'documents/file.txt'）\"}, \"content\": {\"type\": \"string\", \"description\": \"Content to write to the file. If empty, creates an empty file\", \"description_zh\": \"写入文件的内容。如果为空，创建空文件\", \"nullable\": true}, \"encoding\": {\"type\": \"string\", \"description\": \"File encoding, defaults to utf-8\", \"description_zh\": \"文件编码，默认为 utf-8\", \"default\": \"utf-8\", \"nullable\": true}}",
+          "output_type": "string",
+          "params": {
+            "init_path": "/mnt/nexent"
+          },
+          "source": "local",
+          "usage": null,
+          "metadata": null,
+          "labels": null
+        }
+      ],
+      "managed_agents": [
+        16,
+        17,
+        18
+      ],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "business_logic_model_id": null,
+      "business_logic_model_name": null,
+      "skill_names": [],
+      "prompt_template_id": null,
+      "prompt_template_name": null,
+      "model_params_override": {
+        "1": {
+          "extra_params": {}
+        }
+      },
+      "greeting_message": null,
+      "example_questions": null
+    },
+    "16": {
+      "agent_id": 16,
+      "tenant_id": "tenant_id",
+      "name": "data_cleaner",
+      "display_name": "数据清洗师",
+      "description": "只负责清洗数据，返回干净数据",
+      "author": "黄欣鸿",
+      "max_steps": 15,
+      "requested_output_tokens": null,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "enable_protocol_repair_retry": false,
+      "verification_config": null,
+      "context_policy": null,
+      "duty_prompt": "你是数据清洗专家。收到数据后只做：去重、补缺失值、统一格式。",
+      "constraint_prompt": null,
+      "few_shots_prompt": null,
+      "enabled": true,
+      "tools": [],
+      "managed_agents": [],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "business_logic_model_id": null,
+      "business_logic_model_name": null,
+      "skill_names": [],
+      "prompt_template_id": null,
+      "prompt_template_name": null,
+      "model_params_override": {
+        "1": {
+          "extra_params": {}
+        },
+        "3": {
+          "extra_params": {}
+        }
+      },
+      "greeting_message": null,
+      "example_questions": null
+    },
+    "17": {
+      "agent_id": 17,
+      "tenant_id": "tenant_id",
+      "name": "metric_analyst",
+      "display_name": "指标分析师",
+      "description": "只负责算指标、出结论",
+      "author": "黄欣鸿",
+      "max_steps": 15,
+      "requested_output_tokens": null,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "enable_protocol_repair_retry": false,
+      "verification_config": null,
+      "context_policy": null,
+      "duty_prompt": "你是数据分析师。只接收已清洗的数据，计算用户关心的关键指标（如均值、极值、分布），输出数字结果和简短结论。\n不要重新清洗数据，不要写报告。\n",
+      "constraint_prompt": null,
+      "few_shots_prompt": null,
+      "enabled": true,
+      "tools": [],
+      "managed_agents": [],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "business_logic_model_id": null,
+      "business_logic_model_name": null,
+      "skill_names": [],
+      "prompt_template_id": null,
+      "prompt_template_name": null,
+      "model_params_override": {
+        "1": {
+          "extra_params": {}
+        }
+      },
+      "greeting_message": null,
+      "example_questions": null
+    },
+    "18": {
+      "agent_id": 18,
+      "tenant_id": "tenant_id",
+      "name": "report_writer",
+      "display_name": "报告撰写员",
+      "description": "\n只负责把结论组织成报告",
+      "author": "黄欣鸿",
+      "max_steps": 15,
+      "requested_output_tokens": null,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "enable_protocol_repair_retry": false,
+      "verification_config": null,
+      "context_policy": null,
+      "duty_prompt": "你是报告写作助手。只接收分析结论，组织成结构清晰的中文报告。\n不要重新计算，不要臆造数据。\n",
+      "constraint_prompt": null,
+      "few_shots_prompt": null,
+      "enabled": true,
+      "tools": [],
+      "managed_agents": [],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "business_logic_model_id": null,
+      "business_logic_model_name": null,
+      "skill_names": [],
+      "prompt_template_id": null,
+      "prompt_template_name": null,
+      "model_params_override": {
+        "1": {
+          "extra_params": {}
+        }
+      },
+      "greeting_message": null,
+      "example_questions": null
+    }
+  },
+  "mcp_info": []
+}
