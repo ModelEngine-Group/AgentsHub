@@ -1,0 +1,177 @@
+{
+  "version": "1.0.0",
+  "description": "全流程项目开发工作室回归测试与误报防护用例集（EC-01 ~ EC-12）",
+  "cases": [
+    {
+      "id": "EC-01",
+      "name": "模糊需求含 TBD 占位符必须触发门禁一阻断",
+      "tool": "check_spec_completeness",
+      "args": {
+        "spec": {
+          "project_name": "CampusApp",
+          "target_users": "待定",
+          "core_features": ["TBD"],
+          "tech_stack": "暂无"
+        }
+      },
+      "expect": {
+        "verdict": "blocked",
+        "gate_passed": false
+      }
+    },
+    {
+      "id": "EC-02",
+      "name": "七要素齐全规格应通过门禁一",
+      "tool": "check_spec_completeness",
+      "args": {
+        "spec": {
+          "project_name": "CampusTaskHub",
+          "target_users": "高校课程项目 5-20 人协作小组",
+          "core_features": ["创建任务", "按状态筛选任务", "状态流转"],
+          "tech_stack": "python-fastapi",
+          "modules": ["api/tasks", "services/task_service", "repositories/task_repo"],
+          "api_contracts": ["POST /api/tasks", "GET /api/tasks/{task_id}"],
+          "non_functional": ["JWT 鉴权", "P95 < 200ms"]
+        }
+      },
+      "expect": {
+        "verdict": "ready",
+        "gate_passed": true
+      }
+    },
+    {
+      "id": "EC-03",
+      "name": "硬编码生产密钥与 SQL f-string 拼接必须阻断（SEC-01/SEC-02）",
+      "tool": "scan_security",
+      "args": {
+        "filename": "app/repo.py",
+        "code": "API_KEY = \"sk-prod-1234567890abcdef123456\"\ndef find(cursor, uid):\n    cursor.execute(f\"SELECT * FROM users WHERE id = {uid}\")\n"
+      },
+      "expect": {
+        "verdict": "block",
+        "gate_passed": false
+      }
+    },
+    {
+      "id": "EC-04",
+      "name": "误报防护：环境变量密钥与参数化 SQL 必须零误报放行",
+      "tool": "scan_security",
+      "args": {
+        "filename": "app/repo.py",
+        "code": "import os\nAPI_KEY = os.environ.get(\"APP_API_KEY\", \"\")\ndef find(cursor, uid: int):\n    cursor.execute(\"SELECT * FROM users WHERE id = %s\", (uid,))\n"
+      },
+      "expect": {
+        "verdict": "pass",
+        "gate_passed": true
+      }
+    },
+    {
+      "id": "EC-05",
+      "name": "误报防护：测试文件中的示例占位密钥应豁免而不报 blocker",
+      "tool": "scan_security",
+      "args": {
+        "filename": "tests/test_auth.py",
+        "code": "API_KEY = \"example_dummy_key_123456\"\ndef test_dummy():\n    assert len(API_KEY) > 0\n"
+      },
+      "expect": {
+        "verdict": "pass",
+        "gate_passed": true
+      }
+    },
+    {
+      "id": "EC-06",
+      "name": "命令注入 shell=True 与 eval 必须报 blocker（SEC-03/SEC-04）",
+      "tool": "scan_security",
+      "args": {
+        "filename": "app/runner.py",
+        "code": "import subprocess\ndef run_cmd(arg: str):\n    subprocess.run(f\"ls {arg}\", shell=True)\n    return eval(arg)\n"
+      },
+      "expect": {
+        "verdict": "block",
+        "gate_passed": false
+      }
+    },
+    {
+      "id": "EC-07",
+      "name": "误报防护：带 resolve() 与 is_relative_to() 校验的路径打开不应触发 SEC-06",
+      "tool": "scan_security",
+      "args": {
+        "filename": "app/files.py",
+        "code": "from pathlib import Path\nBASE_DIR = Path('/srv/data').resolve()\ndef read_safe(name: str) -> str:\n    target = (BASE_DIR / name).resolve()\n    if not target.is_relative_to(BASE_DIR):\n        raise ValueError('invalid path')\n    with open(f'{target}', encoding='utf-8') as f:\n        return f.read()\n"
+      },
+      "expect": {
+        "verdict": "pass",
+        "gate_passed": true
+      }
+    },
+    {
+      "id": "EC-08",
+      "name": "不安全 yaml.load 无 SafeLoader 必须阻断，yaml.safe_load 必须放行",
+      "tool": "scan_security",
+      "args": {
+        "filename": "app/cfg.py",
+        "code": "import yaml\ndef load_cfg(raw: str):\n    return yaml.load(raw)\n"
+      },
+      "expect": {
+        "verdict": "block",
+        "gate_passed": false
+      }
+    },
+    {
+      "id": "EC-09",
+      "name": "契约对齐必须检出文档中虚构的幻觉接口",
+      "tool": "check_contract_alignment",
+      "args": {
+        "contracts": ["POST /api/tasks", "GET /api/tasks/{task_id}"],
+        "code": "@app.post('/api/tasks')\ndef create_task(): pass\n@app.get('/api/tasks/{task_id}')\ndef get_task(): pass\n",
+        "docs": "# Docs\n`pip install -r requirements.txt`\n`uvicorn app:app`\n- POST /api/tasks\n- GET /api/tasks/{task_id}\n- DELETE /api/tasks/{task_id}\n"
+      },
+      "expect": {
+        "verdict": "needs_fix",
+        "gate_passed": false
+      }
+    },
+    {
+      "id": "EC-10",
+      "name": "不同风格路径参数（{id} vs :id）应归一化为一致通过",
+      "tool": "check_contract_alignment",
+      "args": {
+        "contracts": ["GET /api/orders/{order_id}"],
+        "code": "router.get('/api/orders/:id', getOrder);\n",
+        "docs": "## Setup\n`npm install`\n`npm run dev`\n`npm test`\n- GET /api/orders/{order_id}\n"
+      },
+      "expect": {
+        "verdict": "pass",
+        "gate_passed": true
+      }
+    },
+    {
+      "id": "EC-11",
+      "name": "空壳测试（无断言）必须触发测试门禁阻断",
+      "tool": "check_test_plan",
+      "args": {
+        "test_code": "def test_create_order():\n    data = {'id': 1}\n"
+      },
+      "expect": {
+        "verdict": "blocked",
+        "gate_passed": false
+      }
+    },
+    {
+      "id": "EC-12",
+      "name": "交付卡遇到安全 blocker 时强制返回 needs_fix",
+      "tool": "render_delivery_card",
+      "args": {
+        "project_name": "OrderAPI",
+        "spec": {"verdict": "ready", "summary": "ok"},
+        "quality": {"verdict": "pass", "summary": "ok"},
+        "security": {"verdict": "block", "counts": {"blocker": 1, "major": 0, "minor": 0}, "summary": "SEC-02"},
+        "contract": {"verdict": "pass", "summary": "ok"},
+        "testing": {"verdict": "pass", "summary": "ok"}
+      },
+      "expect": {
+        "status": "needs_fix"
+      }
+    }
+  ]
+}
