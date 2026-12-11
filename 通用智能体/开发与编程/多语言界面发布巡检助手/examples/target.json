@@ -1,0 +1,13 @@
+{
+  "account": {
+    "welcome": "欢迎",
+    "cart": "{count, plural, one {# 件}}",
+    "help": "阅读<link>使用指南</link>。"
+  },
+  "button": {
+    "save": ""
+  },
+  "order": {
+    "kind": "{mode, select, pickup {自取} delivery {配送} other {请选择}}"
+  }
+}
